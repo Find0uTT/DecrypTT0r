@@ -201,6 +201,7 @@
       const key='find0utt.profile-return.v1', raw=sessionStorage.getItem(key);
       sessionStorage.removeItem(key);
       const d=JSON.parse(raw||'null'), age=Date.now()-d?.at;
+      if(d&&Number.isFinite(age)&&age>=0&&age<600000&&typeof d.key==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.key))return 'profile.html#id='+d.key;
       if(d&&Number.isFinite(age)&&age>=0&&age<600000&&(d.username===''||validUsername.test(d.username||''))){
         return 'profile.html'+(d.username?'#'+encodeURIComponent(d.username):'');
       }

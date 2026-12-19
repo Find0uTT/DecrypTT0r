@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Player Profile | #Find0uTT</title><link rel="stylesheet" href="../assets/field-shell.css"><style>
-.profile-card { margin-top:1rem; padding:1.25rem; background:#111b14; border:1px solid #385a40; border-radius:8px; }
-.profile-card h2 { margin:.15rem 0 .4rem; color:#c5f4ba; overflow-wrap:anywhere; font-size:clamp(1.5rem,5vw,2.4rem); }
-.profile-meta { color:#aabdab; line-height:1.45; }
-.profile-card a { display:inline-block; margin-top:.7rem; }
-</style><script defer src="../assets/player-client.js"></script><script defer src="../assets/member-profile.js?v=1"></script></head><body><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Player Profile | #Find0uTT</title><link rel="stylesheet" href="../assets/field-shell.css"><link rel="stylesheet" href="../assets/member-profile.css?v=1"><script defer src="../assets/player-client.js"></script><script defer src="../assets/member-profile.js?v=player-file-1"></script></head><body><main>
 <header><h1><span class="brand">#Find<span class="zero">0</span>u<span class="tt">TT</span></span> / Player Profile</h1><p class="path">~/network/profiles</p></header>
-<div class="screen">
-<p id="profile-status" class="line info" role="status">Checking sign-in…</p>
-<section id="profile-card" class="profile-card" aria-labelledby="profile-handle" hidden><p class="profile-meta">PLAYER PROFILE</p><h2 id="profile-handle"></h2><p class="profile-meta" id="profile-context"></p><a href="account.html" id="manage-profile" hidden>Manage my username</a></section>
-<div class="shortcuts">
-<a href="account.html" id="signin-profile" hidden>Sign in to view profiles</a>
-<a href="account.html" id="create-handle" hidden>Choose my username</a>
-<a href="../" id="back-terminal">Back to DecrypTT0r</a>
-</div></div></main></body></html>
+<div class="screen" id="profile-screen"><p id="profile-status" class="line info" role="status">Checking sign-in…</p>
+<section id="profile-card" class="player-file" aria-labelledby="profile-handle" hidden>
+<div class="player-banner"><div><span>THE NETWORK</span><strong>PLAYER FILE</strong><small>I.Y.K.Y.K IF YOU DONT</small></div><i class="profile-gate" aria-hidden="true"></i></div>
+<div class="player-id"><div class="player-person"><span id="profile-avatar" class="player-avatar" aria-hidden="true"></span><div><p class="player-kicker" id="profile-relationship"></p><h2 id="profile-handle"></h2></div></div><button id="edit-profile" aria-expanded="false" type="button" hidden>Edit profile</button><button id="follow-player" type="button" hidden>Follow player</button></div>
+<form id="profile-form" class="profile-editor" hidden>
+<label for="profile-bio">Bio</label><textarea id="profile-bio" maxlength="160" rows="3"></textarea><p class="player-hint">Your saved bio and style are visible to signed-in players.</p>
+<label for="profile-theme">Accent</label><select id="profile-theme"><option value="matrix">Matrix Green</option><option value="portal">Portal Blue</option><option value="gold">Signal Gold</option></select>
+<label for="profile-bg">Background code</label><textarea id="profile-bg" maxlength="420" rows="3" placeholder="background: linear-gradient(135deg, #102317, #301b50);"></textarea><p class="player-hint">Colors and gradients only. No scripts or external images.</p>
+<div class="profile-actions"><button id="preview-bg" type="button">Preview background</button><button id="save-profile" type="submit">Save profile</button><button id="cancel-profile" type="button">Cancel</button></div><p id="edit-status" role="status"></p>
+</form>
+<nav class="profile-tabs" aria-label="Profile sections"><button id="show-about" type="button" aria-pressed="true">About</button><button id="show-friends" type="button" aria-pressed="false" hidden>Friends</button></nav>
+<section id="player-about" class="player-panel"><h3>About</h3><p id="profile-bio-view"></p><div class="profile-actions"><button id="copy-profile" type="button">Copy profile link</button><a href="account.html" id="manage-profile" hidden>Manage my username</a><a href="achievements.html" id="my-achievements" hidden>My achievements</a></div></section>
+<section id="player-friends" class="player-panel" hidden><h3>Friends</h3><p class="player-hint">Mutual follows become friends. Only you can see these lists.</p><div id="connections"></div></section>
+</section><div class="shortcuts"><a href="account.html" id="signin-profile" hidden>Sign in to view profiles</a><a href="account.html" id="create-handle" hidden>Choose my username</a><a href="../">Back to DecrypTT0r</a></div></div></main></body></html>
