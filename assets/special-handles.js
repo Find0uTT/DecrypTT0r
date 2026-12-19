@@ -4,10 +4,10 @@
     node.removeAttribute('data-fu-handle-look');
     if(typeof value!=='string'||!/^#[A-Za-z0-9][A-Za-z0-9_]{2,19}$/.test(value))return;
     const founder=look==='founder-crown', name=value.slice(1);
-    if(!founder&&!name.includes('TT'))return;
     if(founder)node.setAttribute('data-fu-handle-look','founder-crown');
     const crown=letter=>{const span=document.createElement('span');span.className='fu-crown-letter';span.textContent=letter;return span;};
-    const nodes=[document.createTextNode('#')];
+    const hash=document.createElement('span');hash.className='fu-handle-hash';hash.textContent='#';
+    const nodes=[hash];
     for(let i=0;i<name.length;){
       if(name.slice(i,i+2)==='TT'){
         const pair=document.createElement('span');pair.className='fu-handle-tt';
