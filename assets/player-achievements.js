@@ -74,7 +74,28 @@
     row.save.disabled=busy;
     row.remove.disabled=busy;
   }
+  function zodiacState(data){
+    const signs={aries:'Aries ♈',taurus:'Taurus ♉',gemini:'Gemini ♊',cancer:'Cancer ♋',leo:'Leo ♌',virgo:'Virgo ♍',libra:'Libra ♎',scorpio:'Scorpio ♏',sagittarius:'Sagittarius ♐',capricorn:'Capricorn ♑',aquarius:'Aquarius ♒',pisces:'Pisces ♓'};
+    const sign=Object.hasOwn(signs,data?.eligible_sign)?signs[data.eligible_sign]:null;
+    return data?.earned===true?{title:'Achievement unlocked.',detail:sign?'Your '+sign+' shirt is unlocked. Checkout opens when that shirt drops.':'Your achievement is saved. Add your birthday again to match a shirt.'}:{title:'Locked. Save your birth month and day to unlock the shirt for your sign.',detail:''};
+  }
+  function showZodiac(title,detail=''){
+    by('zodiac-achievement-status').textContent=title;
+    const shirt=by('zodiac-shirt-status');shirt.textContent=detail;shirt.hidden=!detail;
+  }
+  async function readZodiac(){
+    const turn=revision;
+    showZodiac('Checking your zodiac unlock…');
+    try{
+      const {data,error}=await api.rpc('find0utt_my_zodiac_unlock');
+      if(turn!==revision)return;
+      if(error||!data){showZodiac('Couldn’t check this achievement. Refresh to try again.');return;}
+      const reward=zodiacState(data);
+      showZodiac(reward.title,reward.detail);
+    }catch{if(turn===revision)showZodiac('Couldn’t check this achievement. Refresh to try again.');}
+  }
   function guest(message){
+    showZodiac('Checking your zodiac unlock…');
     verified=false;owner=null;revision++;loadingLinks++;
     earned=false;share.hidden=true;draft.value='';shareStatus.textContent='';
     signedIn.hidden=true;signedOut.hidden=false;status.textContent=message;
@@ -230,7 +251,7 @@
       }
       owner=data.user.id;verified=true;signedIn.hidden=false;status.textContent='Signed in. Your profile is private.';
       for(const row of rowByPlatform.values())lockRow(row,false);
-      void readLinks();void readVault();
+      void readLinks();void readVault();void readZodiac();
     }catch{if(turn===revision)guest('Couldn’t verify sign-in. Return to the account page to try again.');}
   }
   window.addEventListener('pageshow',event=>{if(event.persisted)void start();});
