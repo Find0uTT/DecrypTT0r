@@ -9,6 +9,8 @@
  ['Omega','Originality','Detachment','The misfit becomes the marker.']];
  const tiebreak=['My position','My people','My freedom','My mind','My stability','My identity'];
  const buttons=document.getElementById('picks'), piece=document.getElementById('piece');
+ const share=document.getElementById('result-share'), panel=document.getElementById('result-share-panel');
+ const scanURL='https://find0utt.com/pages/personality.html';
  let step=0, phase='intro', scores=[], picks=[], result=null;
  function question(prompt, choices){
   picks=choices;sh.print(prompt,'info');
@@ -21,7 +23,7 @@
   question(String(step+1).padStart(2,'0')+'/12  '+prompt,labels.map((_,i)=>{const k=(i+shift)%6;return[labels[k],k];}));
  }
  function start(){
-  step=0;phase='quiz';scores=profiles.map(()=>0);result=null;piece.hidden=true;ask();
+  step=0;phase='quiz';scores=profiles.map(()=>0);result=null;piece.hidden=true;share.hidden=true;panel.hidden=true;ask();
  }
  function show(){
   const [type,strength,shadow,code]=profiles[result];
@@ -29,7 +31,33 @@
   sh.print('Strength: '+strength+'\nShadow: '+shadow+'\nCode: '+code);
   sh.print('Type 0unlock for your shirt concept.');
  }
- function done(id){phase='result';result=id;buttons.hidden=true;show();}
+ function done(id){phase='result';result=id;buttons.hidden=true;share.hidden=false;show();}
+ function shareCopy(){
+  const type=profiles[result][0];
+  return 'I unlocked '+type+' in The Personality Project. What’s your type? #Find0uTT';
+ }
+ function openShare(){
+  if(result===null){sh.print('Finish the scan to share a result.','error');return;}
+  const text=shareCopy();
+  document.getElementById('share-copy').value=text+' '+scanURL;
+  const draft=new URL('https://twitter.com/intent/tweet');
+  draft.searchParams.set('text',text); draft.searchParams.set('url',scanURL);
+  document.getElementById('share-x').href=draft.href;
+  document.getElementById('share-phone').hidden=typeof navigator.share!=='function';
+  panel.hidden=false;panel.focus();
+ }
+ share.addEventListener('click',()=>sh.run('0share'));
+ document.getElementById('share-phone').addEventListener('click',async()=>{
+  if(result===null||typeof navigator.share!=='function')return;
+  try{await navigator.share({title:'The Personality Project',text:shareCopy(),url:scanURL});}
+  catch(e){if(e?.name!=='AbortError')sh.print('Sharing is unavailable here. Copy the draft instead.','error');}
+ });
+ document.getElementById('share-copy-button').addEventListener('click',async()=>{
+  if(result===null)return;
+  const field=document.getElementById('share-copy');
+  try{await navigator.clipboard.writeText(field.value);sh.print('Share draft copied.');}
+  catch{field.focus();field.select();sh.print('Copy the selected text to share it.');}
+ });
  function answer(letter){
   if(phase!=='quiz'&&phase!=='tie'){sh.print('There is no pending question. Use 0start or 0restart.','error');return;}
   const i='ABCDEF'.indexOf(letter.toUpperCase());
@@ -52,7 +80,7 @@
   piece.hidden=false;
  }
  sh.init((cmd,arg)=>{
-  if(cmd==='0help'){sh.print('0start  begin\n0answer <letter>  respond\n0result  see your match\n0unlock  reveal the shirt concept\n0vault  Vault status\n0buy  purchase status\n0restart  start over\n0exit  return to terminal');return;}
+  if(cmd==='0help'){sh.print('0start  begin\n0answer <letter>  respond\n0result  see your match\n0unlock  reveal the shirt concept\n0share  open a share draft\n0vault  Vault status\n0buy  purchase status\n0restart  start over\n0exit  return to terminal');return;}
   if(cmd==='0exit'){sh.navigate('../');return;}
   if(cmd==='0restart'){start();return;}
   if(cmd==='0start'){if(phase==='intro')start();else sh.print('A scan already started. Use 0restart to start over.');return;}
@@ -60,6 +88,7 @@
   if(/^[a-f]$/.test(cmd)&&!arg){answer(cmd);return;}
   if(cmd==='0result'){if(result===null)sh.print('Finish the scan first.');else show();return;}
   if(cmd==='0unlock'){reveal();return;}
+  if(cmd==='0share'){openShare();return;}
   if(cmd==='0vault'||cmd==='0save'){if(result!==null){try{sessionStorage.setItem('find0utt.pending-claim.v1',JSON.stringify({type:profiles[result][0].toLowerCase(),at:Date.now()}));}catch{sh.print('This browser could not hold the result while you sign in.','error');return;}}sh.navigate('account.html');return;}
   if(cmd==='0buy'){sh.print('Buying a shirt requires a #Find0uTT account. Checkout isn’t open yet.','error');return;}
   sh.print('Unknown command. Type 0help.','error');
