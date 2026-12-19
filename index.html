@@ -163,6 +163,11 @@
       const entry = input.value.trim();
       const code = entry.toUpperCase();
 
+      if (code.replace(/\s+/g, ' ') === 'FOLLOW THE CODE') {
+        window.location.href = 'pages/signal-01.html';
+        return;
+      }
+
       if (code === 'FAMILY') {
         window.location.assign('https://find0utt-family.iykykinc8.workers.dev/device/');
         return;
