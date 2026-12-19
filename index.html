@@ -380,7 +380,8 @@
       const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
       const rainBrand = '#Find0uTT';
-      const rainWords = [rainBrand, 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', '0FOLLOW THE CODE'];
+      const rainBlueMessage = 'I LOVE YOU MINI';
+      const rainWords = [rainBrand, 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', '0FOLLOW THE CODE', rainBlueMessage];
       function stream(x, initial, featured = false) {
         const word = featured ? rainWords[0] :
           Math.random() < 0.075 ? rainWords[Math.floor(Math.random() * rainWords.length)] : null;
@@ -414,7 +415,7 @@
             const ch = s.chars[j];
             const branded = s.word === rainBrand;
             ctx.fillStyle = branded ? (ch === '0' ? '#ffed24' : ch === 'T' ? '#ff3131' : '#4a9951') :
-              s.word ? 'rgba(107, 238, 145, 0.93)' :
+              s.word === rainBlueMessage ? '#79bdff' : s.word ? 'rgba(107, 238, 145, 0.93)' :
               j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
             if (branded && ch === 'T') {
               ctx.save();
