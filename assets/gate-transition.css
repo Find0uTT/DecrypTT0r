@@ -1,0 +1,6 @@
+.gate-transit[hidden]{display:none!important}
+.gate-transit{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;box-sizing:border-box;padding:12px;background:#000;color:#d9f6df;font:16px/1.4 ui-monospace,"Courier New",monospace}
+.gate-transit video{width:100%;height:100%;max-height:100%;display:block;object-fit:contain;pointer-events:none;grid-area:1/1;min-height:0}
+.gate-transit__actions{z-index:1;grid-area:1/1;align-self:end;justify-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:#000d;color:#d9f6df}
+.gate-transit__skip{min-height:44px;border:1px solid #53935e;background:#0b1d10;color:#d9f6df;padding:6px 14px;font:inherit;cursor:pointer}
+.gate-transit__skip:focus-visible{outline:2px solid #ffed24;outline-offset:3px}

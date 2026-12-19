@@ -178,6 +178,8 @@
     .command-output pre:last-child { margin-bottom: 0; }
     .command-output .command-entered { color: #8ce39f; }
   </style>
+  <link rel="stylesheet" href="assets/gate-transition.css">
+  <script defer src="assets/gate-transition.js"></script>
 </head>
 <body>
   <canvas id="matrixRain" class="matrix-bg" aria-hidden="true"></canvas>
@@ -236,6 +238,12 @@
     }
 
 
+    const openPage = target => {
+      const navigate = () => window.location.assign(target);
+      if (window.playGateTransition) window.playGateTransition(navigate);
+      else navigate();
+    };
+
     function goToFile() {
       const entry = input.value.trim();
       const code = entry.toUpperCase();
@@ -244,7 +252,7 @@
       if (publicCommands.has(command)) { runPublicCommand(command); return; }
 
       if (command === '0follow the code') {
-        window.location.assign('pages/signal-01.html');
+        openPage('pages/signal-01.html');
         return;
       }
       if (command === 'follow the code' || publicCommands.has('0' + command)) {
@@ -256,7 +264,7 @@
       }
 
       if (code === 'FAMILY') {
-        window.location.assign('https://find0utt-family.iykykinc8.workers.dev/device/');
+        openPage('https://find0utt-family.iykykinc8.workers.dev/device/');
         return;
       }
       const links = {
@@ -272,7 +280,7 @@
 
       const familyName = /^family\s+(\p{L}[\p{L}\p{M} '\u2019-]{0,39})$/iu.exec(entry);
       if (Object.hasOwn(links, code)) {
-        window.location.assign(links[code]);
+        openPage(links[code]);
       } else if (familyName) {
         const form = document.createElement('form');
         form.method = 'POST';
@@ -283,8 +291,12 @@
         name.name = 'name';
         name.value = familyName[1];
         form.append(name);
-        document.body.append(form);
-        form.submit();
+        const submit = () => {
+          document.body.append(form);
+          form.submit();
+        };
+        if (window.playGateTransition) window.playGateTransition(submit);
+        else submit();
       } else {
         output.hidden = false;
         printCommand('Code not recognized. Try again, or type 0help.');

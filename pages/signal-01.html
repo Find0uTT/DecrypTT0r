@@ -58,6 +58,8 @@
     @media (max-width:380px) { form button { width:100%; } }
 
   </style>
+  <link rel="stylesheet" href="../assets/gate-transition.css">
+  <script defer src="../assets/gate-transition.js"></script>
 </head>
 <body>
   <main>
@@ -72,7 +74,7 @@
       <p>Are you willing to travel from <strong class="tt">TT</strong> 2 <strong class="tt">TT</strong> 2 <strong><span class="wordmark"><span class="brand-green">#Find</span><span class="brand-zero">0</span><span class="brand-green">u</span><span class="tt">TT</span></span></strong> what’s on the other side?</p>
       <div class="invite-actions">
         <button id="accept" type="button" hidden>I’m in. Open the gate.</button>
-        <a href="../">Not yet</a>
+        <a href="../" data-gate-transition>Not yet</a>
       </div>
     </section>
     <section class="chapter" id="echo" aria-labelledby="chapter-one" hidden>
@@ -106,7 +108,7 @@
       <p><small>End of Field File 001.</small></p>
     </section>
     <noscript><p>Turn on JavaScript to play this field file.</p></noscript>
-    <footer id="game-footer" hidden><a href="../">Return to DecrypTT0r</a></footer>
+    <footer id="game-footer" hidden><a href="../" data-gate-transition>Return to DecrypTT0r</a></footer>
   </main>
   <script>
     (() => {
