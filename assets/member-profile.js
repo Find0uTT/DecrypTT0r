@@ -3,7 +3,7 @@
  const txt=(id,text)=>{g(id).textContent=text;},hide=(id,h)=>{g(id).hidden=h;};
  const name=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/, id=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  const palette={matrix:'#92e48a',portal:'#78c9ff',gold:'#f8d46d'};
- let player=null,api=null,turn=0,busy=false;
+ let player=null,api=null,turn=0,busy=false,picks=[],eligible=[];
  function target(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)return {username:'',key:''};if(h.startsWith('id=')&&id.test(h.slice(3)))return {username:'',key:h.slice(3)};if(name.test(h))return {username:h,key:''};}catch{}return null;}
  function clean(raw){
    const t=String(raw||'').trim(); if(!t)return '';
@@ -18,28 +18,37 @@
  }
  function style(background,theme){const b=clean(background)||'';g('profile-screen').style.background=b;g('profile-screen').classList.toggle('custom-bg',!!b);g('profile-card').style.setProperty('--accent',Object.hasOwn(palette,theme)?palette[theme]:palette.matrix);}
  function edit(show){hide('profile-form',!show);g('edit-profile').setAttribute('aria-expanded',String(show));if(show)g('profile-bio').focus();}
- function tab(friends){hide('player-about',friends);hide('player-friends',!friends);g('show-about').setAttribute('aria-pressed',String(!friends));g('show-friends').setAttribute('aria-pressed',String(friends));}
+ function tab(which){
+   for(const [pane,button,choice] of [['player-about','show-about','about'],['player-friends','show-friends','friends'],['player-top-eight','show-top-eight','top']]){
+     hide(pane,which!==choice);g(button).setAttribute('aria-pressed',String(which===choice));
+   }
+ }
  function relationship(){
    let mutual=player.following&&player.follows_you;
-   txt('profile-relationship',player.mine?'YOUR PROFILE':mutual?'FRIENDS':player.following?'FOLLOWING':player.follows_you?'FOLLOWS YOU':'MEMBER');
+   txt('profile-relationship',player.founder_profile?'FOUNDER':player.mine?'YOUR PROFILE':mutual?'FRIENDS':player.following?'FOLLOWING':player.follows_you?'FOLLOWS YOU':'MEMBER');
    txt('follow-player',mutual?'Friends · Unfollow':player.following?'Following · Unfollow':'Follow player');g('follow-player').disabled=busy;
  }
  function draw(p){
-   player=p;txt('profile-status','');txt('profile-handle','#'+p.username);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
-   for(const k of ['edit-profile','show-friends','manage-profile','my-achievements'])hide(k,!p.mine);
-   hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab(false);hide('profile-card',false);
+
+   player=p;
+   g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
+   txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
+   txt('profile-status','');txt('profile-handle','#'+p.username);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
+   for(const k of ['edit-profile','show-friends','show-top-eight','manage-profile','my-achievements'])hide(k,!p.mine);
+   hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab('about');paintVisible();hide('profile-card',false);
  }
  function guest(){txt('profile-status','Sign in to view player profiles.');hide('signin-profile',false);}
  async function render(){
    const rev=++turn; player=null;hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
    for(const k of ['profile-handle','profile-bio-view','connections'])txt(k,'');
+   hide('visible-top-eight',true);g('visible-top-eight').replaceChildren();
    if(!window.FindPlayer?.stored()){guest();return;}
    txt('profile-status','Checking sign-in…');
    try{
      api=await window.FindPlayer.get();const s=await api.auth.getSession(); if(rev!==turn)return;
      if(s.error||!s.data?.session){guest();return;}
      const t=target();if(!t){txt('profile-status','Enter a full player handle in the terminal.');return;}
-     const {data,error}=await api.rpc('find0utt_player_card',{p_username:t.username||null,p_key:t.key||null});
+     const {data,error}=await api.rpc('find0utt_player_card_full',{p_username:t.username||null,p_key:t.key||null});
      if(rev!==turn)return;
      if(error?.code==='42501'||error?.code==='PGRST301'){guest();return;}
      if(error){txt('profile-status',error.code==='P0001'?'Too many profile lookups. Try again in a minute.':'Couldn’t open this profile. Try reloading.');return;}
@@ -74,19 +83,73 @@
    }catch{if(rev===turn)txt('profile-status','Couldn’t update the follow.');}
    finally{busy=false;if(player)relationship();}
  });
- bind('show-about','click',()=>tab(false));
+ bind('show-about','click',()=>tab('about'));
  bind('show-friends','click',async()=>{
-   if(!player?.mine)return;const rev=turn;const out=g('connections');tab(true);out.textContent='Loading connections…';
+   if(!player?.mine)return;const rev=turn;const out=g('connections');tab('friends');out.textContent='Loading connections…';
    try{const r=await api.rpc('find0utt_my_connections');if(rev!==turn)return;if(r.error||!Array.isArray(r.data)){out.textContent='Couldn’t load connections.';return;}out.replaceChildren();
+     if(rowOK(player.founder)){const pinned=document.createElement('p');pinned.className='founder-line';pinned.append('01 · Founder — ',memberLink(player.founder));out.append(pinned);}
      for(const [kind,label] of [['friend','Friends'],['following','Following'],['follows-you','Follows you']]){
        const section=document.createElement('section'),h=document.createElement('h4'),list=document.createElement('ul');h.textContent=label;list.className='connection-list';section.append(h,list);
-       for(const row of r.data.filter(x=>x.kind===kind&&name.test(x.username||'')&&id.test(x.key||''))){
+       for(const row of r.data.filter(x=>x.kind===kind&&rowOK(x)&&x.key!==player.founder?.key)){
          const item=document.createElement('li'),link=document.createElement('a');link.href='#id='+row.key;link.textContent='#'+row.username;item.append(link);list.append(item);
        }
        if(!list.childElementCount){const li=document.createElement('li');li.className='player-hint';li.textContent=kind==='friend'?'Mutual follows will appear here.':'None yet.';list.append(li);}
        out.append(section);
      }
    }catch{if(rev===turn)out.textContent='Couldn’t load connections.';}
+ });
+
+ function rowOK(row){return !!(row&&name.test(row.username||'')&&id.test(row.key||''));}
+ function memberLink(row){const a=document.createElement('a');a.href='#id='+row.key;a.textContent='#'+row.username;return a;}
+ function textEl(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+ function shelf(founder,seven){
+   const list=document.createElement('ol');list.className='top8-grid';
+   for(let at=0;at<8;at++){
+     const li=document.createElement('li'),row=at===0?founder:seven[at-1];if(at===0)li.className='founder-slot';
+     const num=textEl('span',String(at+1).padStart(2,'0'));num.className='top8-rank';li.append(num);
+     if(rowOK(row)){li.append(memberLink(row));if(at===0)li.append(textEl('small','Founder'));}
+     else li.append(textEl('span','Open spot'));
+     list.append(li);
+   }
+   return list;
+ }
+ function paintVisible(){
+   const out=g('visible-top-eight');out.replaceChildren();hide('visible-top-eight',!player?.top_visible);
+   if(player?.top_visible)out.append(textEl('h3','Top 8'),shelf(player.founder,(player.top_picks||[]).filter(rowOK).slice(0,7)));
+ }
+ function topButton(label,task,disabled=false){const btn=textEl('button',label);btn.type='button';btn.disabled=disabled;btn.addEventListener('click',task);return btn;}
+ function paintEditor(){
+   g('top-eight-slots').replaceChildren(shelf(player.founder,picks));
+   const out=g('top-eight-options');out.replaceChildren();
+   const lines=[...picks,...eligible.filter(x=>!picks.some(p=>p.key===x.key))];
+   if(!lines.length){out.append(textEl('p','When you and another player follow each other, you can add them here.'));return;}
+   for(const row of lines){
+     const i=picks.findIndex(x=>x.key===row.key), item=document.createElement('div'), controls=document.createElement('div');item.className='top8-choice';controls.className='top8-actions';item.append(memberLink(row),controls);
+     if(i>=0)for(const [delta,label] of [[-1,'Move up'],[1,'Move down']]){const at=i+delta;controls.append(topButton(label,()=>{[picks[i],picks[at]]=[picks[at],picks[i]];paintEditor();},at<0||at>=picks.length));}
+     controls.append(topButton(i<0?'Add to Top 8':'Remove',()=>{picks=i<0?[...picks,row].slice(0,7):picks.filter(x=>x.key!==row.key);paintEditor();},i<0&&picks.length>=7));
+     out.append(item);
+   }
+ }
+ bind('show-top-eight','click',async()=>{
+   if(!player?.mine)return;const rev=turn;tab('top');picks=(player.top_picks||[]).filter(rowOK).slice(0,7);eligible=[];
+   g('top-eight-visible').checked=!!player.top_visible;txt('top-eight-status','Loading mutual friends…');g('save-top-eight').disabled=true;
+   try{
+     const r=await api.rpc('find0utt_my_connections');if(rev!==turn)return;
+     if(r.error||!Array.isArray(r.data)){txt('top-eight-status','Couldn’t load mutual friends. Open Top 8 again to retry.');return;}
+     eligible=r.data.filter(x=>x.kind==='friend'&&rowOK(x)&&x.key!==player.founder?.key);
+     paintEditor();txt('top-eight-status','');g('save-top-eight').disabled=false;
+   }catch{if(rev===turn)txt('top-eight-status','Couldn’t load mutual friends.');}
+ });
+ bind('save-top-eight','click',async()=>{
+   if(!player?.mine||busy)return;const rev=turn,selected=picks.slice(0,7),show=g('top-eight-visible').checked;
+   busy=true;g('save-top-eight').disabled=true;txt('top-eight-status','Saving…');
+   try{
+     const r=await api.rpc('find0utt_save_top_eight',{p_show:show,p_keys:selected.map(x=>x.key)});
+     if(rev!==turn)return;
+     if(r.error||r.data!==true){txt('top-eight-status','Couldn’t save. Reopen Top 8 to refresh your mutual friends.');return;}
+     player={...player,top_visible:show,top_picks:selected};paintVisible();txt('top-eight-status',show?'Saved. Signed-in players can see your Top 8.':'Saved. Your Top 8 is hidden.');
+   }catch{if(rev===turn)txt('top-eight-status','Couldn’t save. Try again.');}
+   finally{busy=false;if(rev===turn)g('save-top-eight').disabled=false;}
  });
  bind('copy-profile','click',async()=>{if(!player)return;try{await navigator.clipboard.writeText(new URL('profile.html#id='+player.key,location.href).href);txt('profile-status','Member profile link copied.');}catch{txt('profile-status','Copy the address from your browser. Players need to sign in to open it.');}});
  window.addEventListener('hashchange',render);window.addEventListener('pageshow',e=>{if(e.persisted)void render();});
