@@ -41,14 +41,14 @@
    return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'}).format(d):'';
  }
  function displayTag(p){
-   const when=joinLabel(p.joined_date);
+   const when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date);
    const line=p.player_tag==='womb'&&p.founder_profile?'Finding0uTT since the womb':(p.player_tag==='finding'?'Finding0uTT':'Member')+(when?' since '+when:'');
    txt('player-since-tag',line);
-   const time=g('player-joined');time.textContent=when;time.dateTime=when?p.joined_date:'';
+   txt('player-joined',p.founder_profile===true?'Joined in 3.14159':'');
    hide('player-joined-line',!(when&&p.player_tag==='womb'&&p.founder_profile));
  }
  function tagEditor(p){
-   const select=g('profile-tag'),when=joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),womb=select.querySelector('[value="womb"]'),member=select.querySelector('[value="member"]');
+   const select=g('profile-tag'),when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),womb=select.querySelector('[value="womb"]'),member=select.querySelector('[value="member"]');
    member.textContent=when?'Member since '+when:'Member since';
    finding.textContent=(when?'Finding0uTT since '+when:'Finding0uTT since')+(p.finding_unlocked?'':' (locked)');
    finding.disabled=p.finding_unlocked!==true;
