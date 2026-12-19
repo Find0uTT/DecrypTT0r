@@ -186,7 +186,7 @@
       <label class="command-prompt" for="codeInput"><span id="terminal-player">guest</span>@find0utt:~<b>$</b></label>
       <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0helpme" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
     </div>
-    <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
+    <button class="pulse-button" type="button" onclick="goToFile(true)" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
   </div>
 
   <button class="entry-sound-toggle root-sound-toggle" type="button" data-entry-sound aria-label="Sound" aria-pressed="true" hidden>Sound On</button>
@@ -262,10 +262,19 @@
       try { return sessionStorage.getItem('find0utt.signal-01') === 'complete'; } catch { return false; }
     }
 
-    function goToFile() {
+    function goToFile(confirmEmpty = false) {
       const entry = input.value.trim();
       const code = entry.toUpperCase();
-      if (!entry) return;
+      if (!entry) {
+        if (confirmEmpty) {
+          output.hidden = false;
+          printCommand('Enter a code or type 0helpme.');
+          output.scrollTop = output.scrollHeight;
+          input.focus();
+          window.FindEntryFeedback?.invalid(input);
+        }
+        return;
+      }
       window.FindEntryFeedback?.clear(input);
       const entered = entry.toLowerCase().replace(/\s+/g, ' ');
       const command = entered === '0help' ? '0helpme' : entered;
