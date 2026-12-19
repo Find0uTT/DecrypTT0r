@@ -31,7 +31,7 @@
     },395)};
     active.set(input,current);
   }
-  const soundURL = new URL('entry-error.mp3', document.currentScript.src).href;
+  const soundURL = new URL('entry-error.mp3?v=louder-1', document.currentScript.src).href;
   const soundKey = 'find0utt.entry-sound-muted.v1';
   const controls = [...document.querySelectorAll('[data-entry-sound]')];
   let muted = false, audio;
