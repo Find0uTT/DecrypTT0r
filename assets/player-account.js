@@ -8,42 +8,96 @@
   const profileSave=el('profile-save'), profileNote=el('profile-note'), profileRetry=el('profile-retry');
   const validUsername=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/;
   const reservedUsernames=new Set(['admin','administrator','staff','support','system','root','find0utt','guest','player','moderator']);
+  const profileFields='username,username_changed_at', cooldownMs=368*24*60*60*1000;
+  const freeDate=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
   let profileOwner=null, profileCurrent=null, profileReady=false, profileBusy=false, profileTurn=0;
+  let profileNextFree=0,profileTimer,profileWasLocked=false;
+  function dateMs(value){const time=typeof value==='string'?Date.parse(value):NaN;return Number.isFinite(time)?time:0;}
+  function nextFreeFrom(row){const changed=dateMs(row?.username_changed_at);return changed?changed+cooldownMs:0;}
+  function profileLocked(){return profileNextFree>Date.now();}
+  function cooldownMessage(){return 'Next free username change: '+freeDate.format(profileNextFree)+'. Early changes aren’t available yet.';}
   function setProfileControls(){
     const disabled=busy||profileBusy||!profileReady;
+    const cooldown=profileReady&&profileLocked();
     profileName.disabled=disabled;
-    profileSave.disabled=disabled;
+    profileName.readOnly=cooldown;
+    profileSave.disabled=disabled||cooldown;
     profileRetry.disabled=busy||profileBusy||!profileOwner;
   }
   function profileMessage(text){profileNote.textContent=text;}
-  const readProfile=id=>api.from('player_profiles').select('username').eq('player_id',id).maybeSingle();
+  function defaultProfileMessage(){
+    if(profileLocked())return cooldownMessage();
+    if(profileCurrent)return 'This is the name shown on your terminal. Your next username change is free.';
+    return 'No username yet. Choosing your first one is free.';
+  }
+  function refreshProfileTimer(){
+    clearTimeout(profileTimer);
+    const locked=profileReady&&profileLocked();
+    if(profileWasLocked&&!locked&&profileReady&&!profileBusy)profileMessage(defaultProfileMessage());
+    profileWasLocked=locked;
+    setProfileControls();
+    if(locked)profileTimer=setTimeout(refreshProfileTimer,Math.min(24*60*60*1000,profileNextFree-Date.now()+50));
+  }
+  const readProfile=id=>api.from('player_profiles').select(profileFields).eq('player_id',id).maybeSingle();
+  function setProfile(row,nextFree=0){
+    profileCurrent=row?.username||null;
+    profileNextFree=Math.max(nextFreeFrom(row),nextFree);
+    profileName.value=profileCurrent||'';
+    profileReady=true;
+    refreshProfileTimer();
+  }
   function profileUnavailable(){
     profileReady=false;
     profileRetry.hidden=false;
+    refreshProfileTimer();
     profileMessage('Couldn’t load your username. Your sign-in and Vault still work.');
   }
   async function loadProfile(id){
     const turn=++profileTurn;
-    profileOwner=id;profileCurrent=null;profileReady=false;profileBusy=true;
+    profileOwner=id;profileCurrent=null;profileNextFree=0;profileReady=false;profileBusy=true;
     profile.hidden=false;profileForm.hidden=true;profileRetry.hidden=true;profileName.value='';
-    profileMessage('Loading your username…');setProfileControls();
+    profileMessage('Loading your username…');refreshProfileTimer();
     try{
       const {data,error}=await readProfile(id);
       if(turn!==profileTurn)return;
       if(error||(data&&!validUsername.test(data.username||''))){profileUnavailable();return;}
-      profileCurrent=data?.username||null;profileReady=true;profileName.value=profileCurrent||'';
-      profileForm.hidden=false;profileMessage(profileCurrent?'This is the name shown on your terminal.':'No username yet. You can keep using the site without one.');
+      setProfile(data);
+      profileForm.hidden=false;profileMessage(defaultProfileMessage());
     }catch{if(turn===profileTurn)profileUnavailable();}
     finally{if(turn===profileTurn){profileBusy=false;setProfileControls();}}
   }
   function hideProfile(){
-    profileTurn++; profileOwner=null;profileCurrent=null;profileReady=false;profileBusy=false;
-    profile.hidden=true;profileName.value='';setProfileControls();
+    profileTurn++; profileOwner=null;profileCurrent=null;profileNextFree=0;profileReady=false;profileBusy=false;
+    profile.hidden=true;profileName.value='';refreshProfileTimer();
   }
+  function savedProfileMessage(){
+    if(profileLocked())return 'Username saved. '+cooldownMessage();
+    return 'Username saved. Your first change is free.';
+  }
+  async function syncBlockedRename(id,turn,error){
+    const serverNextFree=dateMs(error.details);
+    let data=null;
+    try{
+      const latest=await readProfile(id);
+      if(!latest.error&&validUsername.test(latest.data?.username||''))data=latest.data;
+    }catch{}
+    if(turn!==profileTurn)return;
+    if(data)setProfile(data,serverNextFree);
+    else if(serverNextFree){
+      profileNextFree=serverNextFree;
+      profileName.value=profileCurrent||'';
+      refreshProfileTimer();
+    }
+    if(profileNextFree>0)profileMessage(cooldownMessage());
+    else profileMessage('A free username change isn’t available yet. Reload your username to check the next free date.');
+    if(!data||!profileLocked())profileRetry.hidden=false;
+  }
+  window.addEventListener('focus',refreshProfileTimer);
   profileRetry.addEventListener('click',()=>{if(profileOwner&&!busy&&!profileBusy)void loadProfile(profileOwner);});
   profileForm.addEventListener('submit',async e=>{
     e.preventDefault();if(!api||!profileOwner||!profileReady||profileBusy||busy)return;
     const username=profileName.value.trim();
+    if(profileLocked()){profileMessage(cooldownMessage());return;}
     if(!validUsername.test(username)){profileMessage('Use 3 to 20 letters, numbers, or underscores, starting with a letter or number.');return;}
     if(reservedUsernames.has(username.toLowerCase())){profileMessage('That username is reserved. Try a different one.');return;}
     if(username===profileCurrent){profileName.value=username;profileMessage('That’s already your username.');return;}
@@ -52,17 +106,25 @@
     try {
       const table=api.from('player_profiles');
       const write=profileCurrent===null?table.insert({username}):table.update({username}).eq('player_id',id);
-      const {data,error}=await write.select('username').maybeSingle();
+      const {data,error}=await write.select(profileFields).maybeSingle();
       if(turn!==profileTurn)return;
+      if(error?.code==='P0001'&&error.message==='USERNAME_CHANGE_COOLDOWN'){
+        await syncBlockedRename(id,turn,error);
+        return;
+      }
       if(error?.code==='23505'){
         if(profileCurrent===null){
           const latest=await readProfile(id);
           if(turn!==profileTurn)return;
           if(!latest.error&&validUsername.test(latest.data?.username||'')){
-            profileCurrent=latest.data.username;
+            setProfile(latest.data);
             if(profileCurrent===username){
-              profileName.value=username;profileMessage('Username saved.');return;
+              profileMessage(savedProfileMessage());return;
             }
+            if(profileLocked()){
+              profileMessage(cooldownMessage());return;
+            }
+            profileName.value=username;
             profileMessage('This account now has a username. Review your choice and save again to change it.');return;
           }
         }
@@ -72,7 +134,7 @@
       if(error){profileMessage('Couldn’t save your username. Try again.');return;}
       if(!data){profileReady=false;profileRetry.hidden=false;profileMessage('No profile was updated. Reload your username and try again.');return;}
       if(data.username!==username){profileMessage('The save could not be verified. Reload the page before trying again.');return;}
-      profileCurrent=username;profileName.value=username;profileMessage('Username saved.');
+      setProfile(data);profileMessage(savedProfileMessage());
     }catch{if(turn===profileTurn)profileMessage('Couldn’t save your username. Try again.');}
     finally{if(turn===profileTurn){profileBusy=false;setProfileControls();}}
   });
