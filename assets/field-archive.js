@@ -29,7 +29,7 @@
       sh.print('Type 0signal to open it, or 0exit to return.');
       return;
     }
-    if(cmd==='0help'){sh.print('0ls  list books\n0find <title or author>  search\n0read <number>  open a PDF\n0clear  clear screen\n0exit  return to terminal');return;}
+    if(cmd==='0helpme'){sh.print('0helpme  show commands\n0ls  list books\n0find <title or author>  search\n0read <number>  open a PDF\n0clear  clear screen\n0exit  return to terminal');return;}
     if(cmd==='0ls'){list('');return;}
     if(cmd==='0find'){if(!arg)sh.print('Usage: 0find <title or author>');else list(arg);return;}
     if(cmd==='0read'){
@@ -40,7 +40,7 @@
       sh.link('Open PDF: '+book.title,book.url);
       sh.navigate(book.url);return;
     }
-    sh.print('Unknown command. Type 0help.','error');
+    sh.print('Unknown command. Type 0helpme.','error');
   });
   if(!open){
     sh.print('Archive locked. Complete Signal 01 to unlock it.','error');
@@ -48,7 +48,7 @@
     sh.link('Open Signal 01','signal-01.html');
     return;
   }
-  sh.print('Archive online. Type 0ls to list books or 0help for commands.','info');
+  sh.print('Archive online. Type 0ls to list books or 0helpme for commands.','info');
   (async()=>{
     try {
       const response=await fetch(new URL('catalog.json',root));

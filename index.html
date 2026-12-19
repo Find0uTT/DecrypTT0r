@@ -194,7 +194,7 @@
     <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
     <div class="command-shell">
       <label class="command-prompt" for="codeInput"><span id="terminal-player">guest</span>@find0utt:~<b>$</b></label>
-      <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0help" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
+      <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0helpme" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
     </div>
     <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
   </div>
@@ -202,7 +202,7 @@
   <script>
     const input = document.getElementById('codeInput');
     const output = document.getElementById('commandOutput');
-    const publicCommands = new Set(['0help', '0ls', '0pwd', '0whoami', '0history', '0clear', '0socials']);
+    const publicCommands = new Set(['0helpme', '0ls', '0pwd', '0whoami', '0history', '0clear', '0socials']);
     const commandHistory = [];
     const currentPlayer = () => document.getElementById('terminal-player')?.textContent || 'guest';
     let historyCursor = 0, commandDraft = '';
@@ -228,7 +228,7 @@
         output.hidden = false;
         printCommand(currentPlayer() + '@find0utt:~$ ' + command, true);
         const responses = {
-          '0help': '0help     show commands\n0account  sign in or manage your account\n0vault    open your private Vault\n0achievements  manage your achievements and socials\n0scan     take The Personality Project Scan\n0socials  show #Find0uTT profile links\n0ls       look for a clue\n0pwd      show current location\n0whoami   show current user\n0history  list terminal commands\n0clear    clear the screen',
+          '0helpme': '0helpme   show commands\n0account  sign in or manage your account\n0vault    open your private Vault\n0achievements  manage your achievements and socials\n0scan     take The Personality Project Scan\n0socials  show #Find0uTT profile links\n0ls       look for a clue\n0pwd      show current location\n0whoami   show current user\n0history  list terminal commands\n0clear    clear the screen',
           '0ls': 'No files listed. Try reading the rain.',
           '0pwd': '/find0utt/terminal',
           '0whoami': currentPlayer(),
@@ -274,7 +274,8 @@
       const entry = input.value.trim();
       const code = entry.toUpperCase();
       if (!entry) return;
-      const command = entry.toLowerCase().replace(/\s+/g, ' ');
+      const entered = entry.toLowerCase().replace(/\s+/g, ' ');
+      const command = entered === '0help' ? '0helpme' : entered;
       if (publicCommands.has(command)) { runPublicCommand(command); return; }
 
       if (command === '0follow the code') {
@@ -339,7 +340,7 @@
         else submit();
       } else {
         output.hidden = false;
-        printCommand('Code not recognized. Try again, or type 0help.');
+        printCommand('Code not recognized. Try again, or type 0helpme.');
         output.scrollTop = output.scrollHeight;
         input.focus();
         input.classList.add('shake');

@@ -80,7 +80,7 @@
   piece.hidden=false;
  }
  sh.init((cmd,arg)=>{
-  if(cmd==='0help'){sh.print('0start  begin\n0answer <letter>  respond\n0result  see your match\n0unlock  reveal the shirt concept\n0share  open a share draft\n0vault  Vault status\n0buy  purchase status\n0restart  start over\n0exit  return to terminal');return;}
+  if(cmd==='0helpme'){sh.print('0helpme  show commands\n0start  begin\n0answer <letter>  respond\n0result  see your match\n0unlock  reveal the shirt concept\n0share  open a share draft\n0vault  Vault status\n0buy  purchase status\n0restart  start over\n0exit  return to terminal');return;}
   if(cmd==='0exit'){sh.navigate('../');return;}
   if(cmd==='0restart'){start();return;}
   if(cmd==='0start'){if(phase==='intro')start();else sh.print('A scan already started. Use 0restart to start over.');return;}
@@ -91,7 +91,7 @@
   if(cmd==='0share'){openShare();return;}
   if(cmd==='0vault'||cmd==='0save'){if(result!==null){try{sessionStorage.setItem('find0utt.pending-claim.v1',JSON.stringify({type:profiles[result][0].toLowerCase(),at:Date.now()}));}catch{sh.print('This browser could not hold the result while you sign in.','error');return;}}sh.navigate('account.html');return;}
   if(cmd==='0buy'){sh.print('Buying a shirt requires a #Find0uTT account. Checkout isn’t open yet.','error');return;}
-  sh.print('Unknown command. Type 0help.','error');
+  sh.print('Unknown command. Type 0helpme.','error');
  });
  buttons.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>sh.run('0answer '+b.dataset.letter)));
 })();

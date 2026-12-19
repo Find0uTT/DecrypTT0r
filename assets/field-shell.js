@@ -27,8 +27,9 @@
     else go();
   }
   function run(value) {
-    const raw = String(value).trim();
-    if (!raw || !handler) return;
+    const entered = String(value).trim();
+    if (!entered || !handler) return;
+    const raw = entered.toLowerCase() === '0help' ? '0helpme' : entered;
     if (history.at(-1) !== raw) history.push(raw);
     if (history.length > 40) history.shift();
     cursor = history.length;

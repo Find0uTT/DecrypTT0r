@@ -20,7 +20,7 @@
     if(stage===3)sh.print('Signal 01 complete. Type 0library to open the Archive.');
   }
   sh.init((cmd,arg)=>{
-    if(cmd==='0help'){sh.print('0play  start\n0signal  repeat the current clue\n0answer <word>  send a reply\n0hint  ask for a clue\n0library  open the unlocked archive\n0clear  clear screen\n0exit  return to terminal');return;}
+    if(cmd==='0helpme'){sh.print('0helpme  show commands\n0play  start\n0signal  repeat the current clue\n0answer <word>  send a reply\n0hint  ask for a clue\n0library  open the unlocked archive\n0clear  clear screen\n0exit  return to terminal');return;}
     if(cmd==='0exit'){sh.navigate('../');return;}
     if(cmd==='0signal'){state();return;}
     if(cmd==='0library'){
@@ -49,6 +49,6 @@
       }
       sh.print('No match. Try again or type 0hint.','error');return;
     }
-    sh.print('Unknown command. Type 0help.','error');
+    sh.print('Unknown command. Type 0helpme.','error');
   });
 })();
