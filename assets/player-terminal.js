@@ -19,7 +19,15 @@
       return 'signed-out';
     }catch{return 'failed';}
   }
-  window.FindPlayerTerminal={signOut};
+  async function sessionState(){
+    try{
+      const client=api||await window.FindPlayer.get();
+      const {data,error}=await client.auth.getSession();
+      if(error)return 'unavailable';
+      return data?.session?'member':'guest';
+    }catch{return 'unavailable';}
+  }
+  window.FindPlayerTerminal={signOut,sessionState};
   async function update(){
     const turn=++revision;
     let verified=false;

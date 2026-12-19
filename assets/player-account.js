@@ -196,7 +196,18 @@
     if(r.error&&r.error.code!=='23505'){msg('Signed in, but I couldn’t save that unlock. Try again from the Vault.');return false;}
     clearPending();return true;
   }
-  function returnHome(){window.location.replace(new URL('../',window.location.href).href);}
+  function profileDestination(){
+    try{
+      const key='find0utt.profile-return.v1', raw=sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      const d=JSON.parse(raw||'null'), age=Date.now()-d?.at;
+      if(d&&Number.isFinite(age)&&age>=0&&age<600000&&(d.username===''||validUsername.test(d.username||''))){
+        return 'profile.html'+(d.username?'#'+encodeURIComponent(d.username):'');
+      }
+    }catch{}
+    return null;
+  }
+  function returnHome(afterLogin=false){window.location.replace(new URL((afterLogin&&profileDestination())||'../',window.location.href).href);}
   emailForm.addEventListener('submit',async e=>{
     e.preventDefault();if(busy||!api)return;
     if(Date.now()-lastSent<60000){msg('Wait a minute before requesting a new code.');return;}
@@ -229,7 +240,7 @@
       const hadClaim=!!pending(); const saved=hadClaim?await saveClaim():false;
       el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);
       if(hadClaim&&!saved){msg('Signed in, but your unlock wasn’t saved. Use the save or return button.');return;}
-      returnHome();
+      returnHome(true);
     }catch{msg('Couldn’t finish sign-in. Try again.');}finally{lock(false);}
   });
   el('change-email').addEventListener('click',()=>{codes.value='';target='';shortcutUsername='';challenge='';lastSent=0;updateRetryButton();el('change-email').textContent='Use a different email or request a new code';guest('Enter an email for a new code.');el('account-email').focus();});
@@ -240,7 +251,11 @@
       api=await window.FindPlayer.get();
       if(window.FindPlayer.stored()){
         const {data,error}=await api.auth.getUser();
-        if(data?.user&&!error){el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);return;}
+        if(data?.user&&!error){
+          const next=profileDestination();
+          if(next){window.location.replace(new URL(next,window.location.href).href);return;}
+          el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);return;
+        }
       }
       if(initialUsername){shortcutUsername=initialUsername;await requestUsernameCode();}
       else guest();
