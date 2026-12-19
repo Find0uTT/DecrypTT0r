@@ -107,6 +107,51 @@
    txt('player-location-line',label?(code==='torii'?label+' ⛩️':'On the other side of the Torii ⛩️ in '+(city?city+', ':'')+label):'');
    hide('player-location-line',!label);
  }
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+ let motionRequested=false,motionURL='',motionEpoch=0;
+ function stopFounderMotion(){
+   motionEpoch++;if(motionURL)URL.revokeObjectURL(motionURL);motionURL='';motionRequested=false;
+   const node=g('founder-background-video');node.pause();node.removeAttribute('src');node.load();
+   node.parentElement.hidden=true;hide('founder-motion-toggle',true);
+ }
+ function canPlayFounderMotion(){
+   return player?.founder_profile===true&&!document.hidden&&motionRequested;
+ }
+ async function playFounderMotion(){
+   if(!canPlayFounderMotion())return;
+   const epoch=motionEpoch,node=g('founder-background-video'),control=g('founder-motion-toggle');
+   try{
+     if(!motionURL){
+       const {data,error}=await api.rpc('find0utt_founder_profile_clip',{p_key:player.key});
+       if(error||typeof data!=='string'||data.length!==662836)throw Error('Video unavailable');
+       if(epoch!==motionEpoch||!canPlayFounderMotion())return;
+       const bytes=Uint8Array.from(atob(data),ch=>ch.charCodeAt(0));
+       motionURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));node.src=motionURL;
+     }
+     node.muted=true;
+     await node.play();
+     if(epoch!==motionEpoch||!canPlayFounderMotion())return;
+     node.parentElement.hidden=false;control.textContent='Pause background';
+   }catch{if(epoch===motionEpoch){motionRequested=false;control.textContent='Play background';}}
+ }
+ function updateFounderMotion(p){
+   stopFounderMotion();if(p?.founder_profile!==true)return;
+   hide('founder-motion-toggle',false);
+   motionRequested=!motionPreference.matches;txt('founder-motion-toggle','Play background');
+   if(motionRequested)void playFounderMotion();
+ }
+ bind('founder-motion-toggle','click',()=>{
+   if(!player?.founder_profile)return;
+   if(motionRequested){motionEpoch++;motionRequested=false;g('founder-background-video').pause();txt('founder-motion-toggle','Play background');}
+   else{motionRequested=true;void playFounderMotion();}
+ });
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden)g('founder-background-video').pause();
+   else if(motionRequested)void playFounderMotion();
+ });
+ motionPreference.addEventListener?.('change',e=>{
+   if(e.matches&&player?.founder_profile){motionEpoch++;motionRequested=false;g('founder-background-video').pause();txt('founder-motion-toggle','Play background');}
+ });
  function draw(p){
 
    player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location,p.profile_city);showBirthday(p.birth_month,p.birth_day);
@@ -114,11 +159,11 @@
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
    for(const k of ['edit-profile','show-friends','show-top-eight','manage-profile','my-achievements'])hide(k,!p.mine);
-   hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab('about');paintVisible();hide('profile-card',false);
+   hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab('about');paintVisible();hide('profile-card',false);updateFounderMotion(p);
  }
  function guest(){txt('profile-status','Sign in to view player profiles.');hide('signin-profile',false);}
  async function render(){
-   const rev=++turn; player=null;updateTrail(null);showLocation(null);showBirthday(null,null);txt('player-since-tag','');txt('player-joined','');hide('player-joined-line',true);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
+   const rev=++turn; player=null;stopFounderMotion();updateTrail(null);showLocation(null);showBirthday(null,null);txt('player-since-tag','');txt('player-joined','');hide('player-joined-line',true);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
    for(const k of ['profile-handle','profile-bio-view','connections'])txt(k,'');
    hide('visible-top-eight',true);g('visible-top-eight').replaceChildren();
    if(!window.FindPlayer?.stored()){guest();return;}
