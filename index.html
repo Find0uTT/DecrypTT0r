@@ -35,6 +35,8 @@
       z-index: 3;
       right: max(12px, env(safe-area-inset-right));
       bottom: max(12px, env(safe-area-inset-bottom));
+      max-inline-size: calc(50vw - 18px);
+      overflow-wrap: anywhere;
       min-height: 44px;
       padding: 8px 12px;
       color: #b0c3ac;
@@ -168,19 +170,17 @@
     .command-output a:focus-visible { outline:2px solid #ffed24; outline-offset:2px; }
   </style>
   <link rel="stylesheet" href="assets/gate-transition.css">
-  <link rel="stylesheet" href="assets/entry-feedback.css?v=sound-1">
-  <script defer src="assets/entry-feedback.js?v=sound-1"></script>
+  <link rel="stylesheet" href="assets/entry-feedback.css?v=sound-2">
+  <script defer src="assets/entry-feedback.js?v=sound-2"></script>
   <script defer src="assets/gate-transition.js"></script>
 </head>
 <body>
   <canvas id="matrixRain" class="matrix-bg" aria-hidden="true"></canvas>
   <div class="matrix-shade" aria-hidden="true"></div>
-  <button id="matrixToggle" type="button" class="matrix-toggle" hidden>Pause rain</button>
 
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
-    <div class="entry-feedback-controls"><button class="entry-sound-toggle" type="button" data-entry-sound aria-label="Error sound" hidden>Error sound</button></div>
     <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
     <div class="command-shell">
       <label class="command-prompt" for="codeInput"><span id="terminal-player">guest</span>@find0utt:~<b>$</b></label>
@@ -189,6 +189,8 @@
     <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
   </div>
 
+  <button class="entry-sound-toggle root-sound-toggle" type="button" data-entry-sound aria-label="Sound" aria-pressed="true" hidden>Sound On</button>
+  <button id="matrixToggle" type="button" class="matrix-toggle" hidden>Pause rain</button>
   <script>
     const input = document.getElementById('codeInput');
     const output = document.getElementById('commandOutput');

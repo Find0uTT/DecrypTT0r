@@ -43,7 +43,7 @@
     for(const button of controls){
       button.hidden=false;
       button.setAttribute('aria-pressed',String(!muted));
-      button.textContent='Error sound: '+(muted?'off':'on');
+      button.textContent=muted?'Sound Off':'Sound On';
     }
     if(muted)audio?.pause();
   }
