@@ -189,7 +189,7 @@
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
     <div class="command-shell">
       <label class="command-prompt" for="codeInput">guest@find0utt:~<b>$</b></label>
-      <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type help" autocomplete="off" spellcheck="false" aria-label="Terminal command or reveal code">
+      <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0help" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
     </div>
     <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
     <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
@@ -198,7 +198,7 @@
   <script>
     const input = document.getElementById('codeInput');
     const output = document.getElementById('commandOutput');
-    const publicCommands = new Set(['help', 'ls', 'pwd', 'whoami', 'history', 'clear']);
+    const publicCommands = new Set(['0help', '0ls', '0pwd', '0whoami', '0history', '0clear']);
     const commandHistory = [];
     let historyCursor = 0, commandDraft = '';
 
@@ -216,18 +216,18 @@
       historyCursor = commandHistory.length;
       commandDraft = '';
       input.value = '';
-      if (command === 'clear') {
+      if (command === '0clear') {
         output.replaceChildren();
         output.hidden = true;
       } else {
         output.hidden = false;
         printCommand('guest@find0utt:~$ ' + command, true);
         const responses = {
-          help: 'help     show commands\nls       look for a clue\npwd      show current location\nwhoami   show current user\nhistory  list terminal commands\nclear    clear the screen',
-          ls: 'No files listed. Try reading the rain.',
-          pwd: '/find0utt/terminal',
-          whoami: 'guest',
-          history: commandHistory.map((item, i) => (i + 1) + '  ' + item).join('\n')
+          '0help': '0help     show commands\n0ls       look for a clue\n0pwd      show current location\n0whoami   show current user\n0history  list terminal commands\n0clear    clear the screen',
+          '0ls': 'No files listed. Try reading the rain.',
+          '0pwd': '/find0utt/terminal',
+          '0whoami': 'guest',
+          '0history': commandHistory.map((item, i) => (i + 1) + '  ' + item).join('\n')
         };
         printCommand(responses[command]);
         output.scrollTop = output.scrollHeight;
@@ -240,10 +240,18 @@
       const entry = input.value.trim();
       const code = entry.toUpperCase();
       if (!entry) return;
-      if (publicCommands.has(entry.toLowerCase())) { runPublicCommand(entry.toLowerCase()); return; }
+      const command = entry.toLowerCase().replace(/\s+/g, ' ');
+      if (publicCommands.has(command)) { runPublicCommand(command); return; }
 
-      if (code.replace(/\s+/g, ' ') === 'FOLLOW THE CODE') {
+      if (command === '0follow the code') {
         window.location.href = 'pages/signal-01.html';
+        return;
+      }
+      if (command === 'follow the code' || publicCommands.has('0' + command)) {
+        output.hidden = false;
+        printCommand('Commands start with 0. Try 0' + command + '.');
+        output.scrollTop = output.scrollHeight;
+        input.focus();
         return;
       }
 
@@ -316,7 +324,7 @@
       const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
       const rainBrand = '#Find0uTT';
-      const rainWords = [rainBrand, 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', 'FOLLOW THE CODE'];
+      const rainWords = [rainBrand, 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', '0FOLLOW THE CODE'];
       function stream(x, initial, featured = false) {
         const word = featured ? rainWords[0] :
           Math.random() < 0.075 ? rainWords[Math.floor(Math.random() * rainWords.length)] : null;
