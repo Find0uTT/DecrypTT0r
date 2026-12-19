@@ -50,5 +50,5 @@
     }
   });
   document.querySelectorAll('[data-shell-command]').forEach(control => control.addEventListener('click', () => run(control.dataset.shellCommand)));
-  window.FindShell={print,link,navigate, init(next){handler=next;}};
+  window.FindShell={print,link,navigate,run, init(next){handler=next;}};
 })();
