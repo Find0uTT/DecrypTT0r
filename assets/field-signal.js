@@ -25,7 +25,7 @@
     if(cmd==='0signal'){state();return;}
     if(cmd==='0library'){
       if(!hasAccess()){sh.print('Archive locked. Finish Signal 01 first.','error');return;}
-      sh.navigate(stage===3?'archive.html#signal-01':'archive.html');return;
+      sh.navigate(stage===3?'archive.html?view=terminal#signal-01':'archive.html?view=terminal');return;
     }
     if(cmd==='0play'){if(stage===0)stage=1;state();return;}
     if(cmd==='0hint'){
@@ -44,7 +44,7 @@
         sh.print('Gate open / 001 complete','info');
         sh.print('You caught the signal. The next one might not be on a screen.');
         sh.print('Type 0library to enter the Archive.');
-        sh.link('Open the Archive','archive.html#signal-01');
+        sh.link('Open the Archive','archive.html?view=terminal#signal-01');
         return;
       }
       sh.print('No match. Try again or type 0hint.','error');return;

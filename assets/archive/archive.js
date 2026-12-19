@@ -1,67 +1,85 @@
 (() => {
-  const sh = window.FindShell;
-  const key='find0utt.signal-01';
+  const unlockKey = 'find0utt.signal-01';
   function unlocked() {
-    if(location.hash==='#signal-01')return true;
-    try{if(localStorage.getItem(key)==='complete')return true;}catch{}
-    try{return sessionStorage.getItem(key)==='complete';}catch{return false;}
+    if (location.hash === '#signal-01') return true;
+    try { if (localStorage.getItem(unlockKey) === 'complete') return true; } catch {}
+    try { return sessionStorage.getItem(unlockKey) === 'complete'; } catch { return false; }
   }
-  const open=unlocked();
-  const root=new URL('../assets/archive/',location.href);
-  let books=[],state='loading';
-  const clean=(s,max)=>typeof s==='string'?s.trim().slice(0,max):'';
-  function list(q){
-    if(state==='loading'){sh.print('Opening catalog… try again in a moment.');return;}
-    if(state==='error'){sh.print('Catalog unavailable. Refresh to reconnect.','error');return;}
-    if(!books.length){sh.print('0 books filed. No PDFs have been added yet.');return;}
-    const shown=books.filter(b=>(b.title+' '+b.author).toLocaleLowerCase().includes(q.toLocaleLowerCase()));
-    if(!shown.length){sh.print('No titles found.');return;}
-    sh.print(shown.length+' matching '+(shown.length===1?'book.':'books.'));
-    shown.slice(0,40).forEach(b=>sh.print(String(b.id).padStart(2,'0')+'  '+b.title+(b.author?' / '+b.author:'')));
-    if(shown.length>40)sh.print('Only the first 40 are shown. Narrow with 0find <title or author>.');
-    sh.print('Type 0read <number> to open a PDF.');
-  }
-  sh.init((cmd,arg)=>{
-    if(cmd==='0exit'){sh.navigate('../');return;}
-    if(!open){
-      if(cmd==='0signal'){sh.navigate('signal-01.html');return;}
-      sh.print('Archive locked. Complete Signal 01 first.','error');
-      sh.print('Type 0signal to open it, or 0exit to return.');
-      return;
-    }
-    if(cmd==='0help'){sh.print('0ls  list books\n0find <title or author>  search\n0read <number>  open a PDF\n0clear  clear screen\n0exit  return to terminal');return;}
-    if(cmd==='0ls'){list('');return;}
-    if(cmd==='0find'){if(!arg)sh.print('Usage: 0find <title or author>');else list(arg);return;}
-    if(cmd==='0read'){
-      if(state!=='ready'){sh.print('Catalog not ready.','error');return;}
-      const book=/^\d{1,6}$/.test(arg)&&books.find(b=>b.id===Number(arg));
-      if(!book){sh.print('Book not found. Run 0ls for book numbers.','error');return;}
-      sh.print('Opening '+book.title+'…');
-      sh.link('Open PDF: '+book.title,book.url);
-      sh.navigate(book.url);return;
-    }
-    sh.print('Unknown command. Type 0help.','error');
-  });
-  if(!open){
-    sh.print('Archive locked. Complete Signal 01 to unlock it.','error');
-    sh.print('Type 0signal to begin, or 0exit to return.');
-    sh.link('Open Signal 01','signal-01.html');
+  const find = id => document.getElementById(id);
+  if (!unlocked()) {
+    find('locked').hidden = false;
     return;
   }
-  sh.print('Archive online. Type 0ls to list books or 0help for commands.','info');
-  (async()=>{
+
+  const archiveRoot = new URL('../assets/archive/', location.href);
+  const safeFile = /^[a-z0-9][a-z0-9_-]{0,79}\.pdf$/i;
+  const safeCover = /^[a-z0-9][a-z0-9_-]{0,79}\.(?:png|jpe?g|webp|avif)$/i;
+  const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+  const el = (tag, label, className) => {
+    const node = document.createElement(tag);
+    if (label) node.textContent = label;
+    if (className) node.className = className;
+    return node;
+  };
+  function bookCard(book) {
+    const card = el('li', '', 'book');
+    const cover = el('div', '', 'cover');
+    cover.setAttribute('aria-hidden', 'true');
+    const icon = el('span', 'PDF / ARCHIVE FILE');
+    cover.append(icon);
+    if (book.cover) {
+      const image = el('img');
+      image.alt = '';
+      image.addEventListener('load', () => { icon.hidden = true; image.hidden = false; }, {once:true});
+      image.hidden = true;
+      image.src = new URL(book.cover, archiveRoot).href;
+      cover.append(image);
+    }
+    const copy = el('div', '', 'book-copy');
+    copy.append(el('h2', book.title));
+    if (book.author) copy.append(el('p', book.author));
+    if (book.description) copy.append(el('p', book.description));
+    const read = el('a', 'Read PDF', 'read');
+    read.href = new URL(book.file, archiveRoot).href;
+    read.setAttribute('aria-label', 'Read PDF: ' + book.title);
+    copy.append(read);
+    card.append(cover, copy);
+    return card;
+  }
+
+  const result = find('readout');
+  const search = find('book-search');
+  find('archive-content').hidden = false;
+  (async () => {
     try {
-      const response=await fetch(new URL('catalog.json',root));
-      if(!response.ok)throw Error();
-      const source=await response.json();
-      if(!Array.isArray(source))throw Error();
-      books=source.flatMap(x=>{
-        if(!x||typeof x!=='object')return [];
-        const file=clean(x.file,90),title=clean(x.title,120);
-        if(!title||! /^[a-z0-9][a-z0-9_-]{0,79}\.pdf$/i.test(file))return [];
-        return [{title,author:clean(x.author,120),url:new URL(file,root).href}];
-      }).map((book,i)=>({...book,id:i+1}));
-      state='ready';sh.print(books.length+(books.length===1?' book filed.':' books filed.'));
-    } catch {state='error';sh.print('Catalog unavailable. Refresh to reconnect.','error');}
+      const response = await fetch(new URL('catalog.json', archiveRoot));
+      if (!response.ok) throw Error('Catalog not available');
+      const source = await response.json();
+      if (!Array.isArray(source)) throw Error('Invalid catalog');
+      const books = [];
+      for (const item of source) {
+        if (!item || typeof item !== 'object') continue;
+        const title = clean(item.title, 120);
+        const file = clean(item.file, 90);
+        const cover = clean(item.cover, 90);
+        if (!title || !safeFile.test(file)) continue;
+        books.push({ title, file, cover: safeCover.test(cover) ? cover : '',
+          author: clean(item.author, 120), description: clean(item.description, 360) });
+      }
+      const shelf = find('books');
+      const render = () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        const shown = books.filter(book => (book.title + ' ' + book.author).toLocaleLowerCase().includes(query));
+        shelf.replaceChildren(...shown.map(bookCard));
+        result.textContent = books.length && !shown.length ? 'No titles found.' :
+          shown.length + (shown.length === 1 ? ' book filed' : ' books filed');
+      };
+      find('empty').hidden = !!books.length;
+      find('search-controls').hidden = !books.length;
+      search.addEventListener('input', render);
+      render();
+    } catch {
+      result.textContent = 'Could not load the catalog. Refresh the page to try again.';
+    }
   })();
 })();

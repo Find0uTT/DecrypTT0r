@@ -262,7 +262,7 @@
       }
       if (command === '0library') {
         if (archiveUnlocked()) {
-          openPage('pages/archive.html');
+          openPage('pages/archive.html?view=terminal');
         } else {
           output.hidden = false;
           printCommand('Archive locked. Complete Signal 01 to find the shelf.');
