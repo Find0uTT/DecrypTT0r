@@ -225,7 +225,7 @@
         output.hidden = false;
         printCommand('guest@find0utt:~$ ' + command, true);
         const responses = {
-          '0help': '0help     show commands\n0scan     take The Personality Project Scan\n0ls       look for a clue\n0pwd      show current location\n0whoami   show current user\n0history  list terminal commands\n0clear    clear the screen',
+          '0help': '0help     show commands\n0account  open the account page\n0scan     take The Personality Project Scan\n0ls       look for a clue\n0pwd      show current location\n0whoami   show current user\n0history  list terminal commands\n0clear    clear the screen',
           '0ls': 'No files listed. Try reading the rain.',
           '0pwd': '/find0utt/terminal',
           '0whoami': 'guest',
@@ -260,6 +260,7 @@
         openPage('pages/signal-01.html');
         return;
       }
+      if (command === '0account') { openPage('pages/account.html'); return; }
       if (command === '0scan') { openPage('pages/personality.html'); return; }
       if (command === '0library') {
         if (archiveUnlocked()) {
@@ -272,7 +273,7 @@
         }
         return;
       }
-      if (command === 'follow the code' || command === 'library' || command === 'scan' || publicCommands.has('0' + command)) {
+      if (command === 'follow the code' || command === 'library' || command === 'scan' || command === 'account' || publicCommands.has('0' + command)) {
         output.hidden = false;
         printCommand('Commands start with 0. Try 0' + command + '.');
         output.scrollTop = output.scrollHeight;
@@ -341,7 +342,7 @@
       } else if (e.key === 'Tab') {
         const prefix = input.value.trim().toLowerCase();
         if (!prefix || publicCommands.has(prefix)) return;
-        const matches = [...publicCommands, '0scan', '0library'].filter(command => command.startsWith(prefix));
+        const matches = [...publicCommands, '0scan', '0library', '0account'].filter(command => command.startsWith(prefix));
         if (matches.length === 1) {
           e.preventDefault();
           input.value = matches[0];
