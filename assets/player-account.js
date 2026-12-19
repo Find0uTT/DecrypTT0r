@@ -6,7 +6,7 @@
   let api, target='',busy=false,lastSent=0;
   const profile=el('player-profile'), profileForm=el('profile-form'), profileName=el('profile-name');
   const profileSave=el('profile-save'), profileNote=el('profile-note'), profileRetry=el('profile-retry');
-  const validUsername=/^[a-z][a-z0-9_]{2,19}$/;
+  const validUsername=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/;
   const reservedUsernames=new Set(['admin','administrator','staff','support','system','root','find0utt','guest','player','moderator']);
   let profileOwner=null, profileCurrent=null, profileReady=false, profileBusy=false, profileTurn=0;
   function setProfileControls(){
@@ -43,9 +43,9 @@
   profileRetry.addEventListener('click',()=>{if(profileOwner&&!busy&&!profileBusy)void loadProfile(profileOwner);});
   profileForm.addEventListener('submit',async e=>{
     e.preventDefault();if(!api||!profileOwner||!profileReady||profileBusy||busy)return;
-    const username=profileName.value.trim().toLowerCase();
-    if(!validUsername.test(username)){profileMessage('Choose 3 to 20 characters and start with a letter.');return;}
-    if(reservedUsernames.has(username)){profileMessage('That username is reserved. Try a different one.');return;}
+    const username=profileName.value.trim();
+    if(!validUsername.test(username)){profileMessage('Use 3 to 20 letters, numbers, or underscores, starting with a letter or number.');return;}
+    if(reservedUsernames.has(username.toLowerCase())){profileMessage('That username is reserved. Try a different one.');return;}
     if(username===profileCurrent){profileName.value=username;profileMessage('That’s already your username.');return;}
     const id=profileOwner, turn=++profileTurn;
     profileBusy=true;setProfileControls();profileMessage('Saving your username…');

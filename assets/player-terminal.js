@@ -1,7 +1,7 @@
 (() => {
   const player=document.getElementById('terminal-player');
   if(!player||!window.FindPlayer)return;
-  const valid=/^[a-z][a-z0-9_]{2,19}$/;
+  const valid=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/;
   let api,pending,revision=0;
   const show=text=>{player.textContent=text;};
   const showGuest=()=>{++revision;show('guest');};
