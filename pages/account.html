@@ -1,6 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#050906"><title>Player Account | #Find0uTT</title>
-<link rel="stylesheet" href="../assets/field-shell.css"><link rel="stylesheet" href="../assets/gate-transition.css"><script defer src="../assets/gate-transition.js"></script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#050906">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net;style-src 'self';connect-src https://wikoasaisvqqiqofitfz.supabase.co;media-src 'self';img-src 'self' data:;form-action 'none';base-uri 'none'">
+<title>Player Account &amp; Vault | #Find0uTT</title><link rel="stylesheet" href="../assets/field-shell.css"><script defer src="../assets/player-client.js"></script><script defer src="../assets/player-account.js"></script>
 </head><body><main><header><h1><span class="brand">#Find<span class="zero">0</span>u<span class="tt">TT</span></span> / Player Account</h1><p class="path">~/account</p></header><div class="screen">
-<div class="log" aria-label="Account status"><p class="line info">PLAYER SIGN-IN / NOT OPEN YET</p><p class="line">When accounts open, verify your email here and return to the DecrypTT0r signed in.</p><p class="line">Your account will hold saved unlocks in a private Vault. This page doesn’t take emails or passwords yet.</p></div>
-<div class="shortcuts"><a href="../" data-gate-transition>Back to DecrypTT0r</a><a href="personality.html" data-gate-transition>Play as a guest</a></div></div></main></body></html>
+<p class="line info" id="account-note" role="status">Connecting to player sign-in…</p>
+<form class="prompt" id="email-form" method="post" hidden><label for="account-email">EMAIL<b>$</b></label><input type="email" id="account-email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required><button>Send code</button></form>
+<form class="prompt" id="code-form" method="post" hidden><label for="account-code">CODE<b>$</b></label><input id="account-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required><button>Verify code</button></form>
+<section id="player-vault" aria-label="Private Vault" hidden><h2>Your Vault</h2><ul id="vault-items"></ul><button type="button" id="claim-button" hidden>Save matching shirt</button><p>Concept unlocks only. Purchases aren’t open.</p></section>
+<div id="account-controls" class="shortcuts" hidden><button type="button" id="change-email" hidden>Use a different email or request a new code</button><button type="button" id="sign-out" hidden>Sign out</button></div>
+<div class="shortcuts"><a href="../">Back to DecrypTT0r</a><a href="personality.html">Play as a guest</a></div><noscript><p>Enable JavaScript to use player sign-in.</p></noscript>
+</div></main></body></html>

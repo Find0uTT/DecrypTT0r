@@ -46,7 +46,7 @@
   if(result===null){sh.print('Finish the scan to see your matching shirt concept.','error');return;}
   const type=profiles[result][0];
   sh.print('UNLOCKED / '+type+' Project Tee','info');
-  sh.print('Concept only. The Vault and checkout will require a #Find0uTT account and aren’t open yet.');
+  sh.print('Concept only. Type 0vault to save it to your account. Checkout isn’t open yet.');
   document.getElementById('tee-ink').textContent=type.toUpperCase();
   document.getElementById('tee-label').textContent=type+' Project Tee / concept preview';
   piece.hidden=false;
@@ -60,7 +60,7 @@
   if(/^[a-f]$/.test(cmd)&&!arg){answer(cmd);return;}
   if(cmd==='0result'){if(result===null)sh.print('Finish the scan first.');else show();return;}
   if(cmd==='0unlock'){reveal();return;}
-  if(cmd==='0vault'||cmd==='0save'){sh.print('Saving to the Vault requires a #Find0uTT account. Player accounts aren’t open yet.','error');return;}
+  if(cmd==='0vault'||cmd==='0save'){if(result!==null){try{sessionStorage.setItem('find0utt.pending-claim.v1',JSON.stringify({type:profiles[result][0].toLowerCase(),at:Date.now()}));}catch{sh.print('This browser could not hold the result while you sign in.','error');return;}}sh.navigate('account.html');return;}
   if(cmd==='0buy'){sh.print('Buying a shirt requires a #Find0uTT account. Checkout isn’t open yet.','error');return;}
   sh.print('Unknown command. Type 0help.','error');
  });
