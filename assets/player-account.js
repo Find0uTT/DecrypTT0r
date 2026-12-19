@@ -7,6 +7,41 @@
   const profile=el('player-profile'), profileForm=el('profile-form'), profileName=el('profile-name');
   const profileSave=el('profile-save'), profileNote=el('profile-note'), profileRetry=el('profile-retry');
   const validUsername=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/;
+  const retryUsername=el('retry-username-code');
+  let shortcutUsername='', challenge='';
+  const loginKey='find0utt.username-login.v1';
+  const challengePattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function consumeUsername(){
+    try{
+      const raw=sessionStorage.getItem(loginKey);sessionStorage.removeItem(loginKey);
+      const d=JSON.parse(raw||'null'); const age=Date.now()-d?.at;
+      if(d&&Number.isFinite(age)&&age>=0&&age<30000&&validUsername.test(d.username||''))return d.username;
+    }catch{}
+    return '';
+  }
+  const initialUsername=consumeUsername();
+  function updateRetryButton(){retryUsername.hidden=!shortcutUsername;retryUsername.disabled=busy;}
+  async function requestUsernameCode(){
+    if(busy||!api||!shortcutUsername)return;
+    if(Date.now()-lastSent<90000){msg('Wait 90 seconds before requesting another code.');return;}
+    target='';challenge='';codes.value='';
+    emailForm.hidden=true;codeForm.hidden=false;controls.hidden=false;
+    el('change-email').hidden=false;el('sign-out').hidden=true;
+    el('change-email').textContent='Sign in with email instead';
+    lock(true);updateRetryButton();msg('Requesting a one-time code…');
+    try{
+      const {data,error}=await api.functions.invoke('player-username-login',{
+        body:{action:'send',username:shortcutUsername}
+      });
+      if(error||!challengePattern.test(data?.challenge||'')){
+        msg('Couldn’t request a code by username. Retry or sign in with email.');return;
+      }
+      challenge=data.challenge;lastSent=Date.now();
+      msg('If that username matches an account, check your email for a one-time code.');
+    }catch{msg('Couldn’t request a code by username. Retry or sign in with email.');}
+    finally{lock(false);updateRetryButton();if(challenge)codes.focus();}
+  }
+  retryUsername.addEventListener('click',requestUsernameCode);
   const reservedUsernames=new Set(['admin','administrator','staff','support','system','root','find0utt','guest','player','moderator']);
   const profileFields='username,username_changed_at', cooldownMs=368*24*60*60*1000;
   const freeDate=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
@@ -175,19 +210,29 @@
     }catch{msg('Couldn’t reach sign-in. Try again in a minute.');}finally{lock(false);if(target)codes.focus();}
   });
   codeForm.addEventListener('submit',async e=>{
-    e.preventDefault();if(busy||!api||!target)return;
+    e.preventDefault();if(busy||!api||(!target&&!challenge))return;
     const token=codes.value.trim();if(!/^\d{6,8}$/.test(token)){msg('Enter the digits from your email.');return;}
     lock(true);msg('Checking your code…');
     try{
-      const {data,error}=await api.auth.verifyOtp({email:target,token,type:'email'});
+      let signedResult;
+      if(challenge){
+        const result=await api.functions.invoke('player-username-login',{
+          body:{action:'verify',challenge,code:token}
+        });
+        if(!result.error&&result.data?.ok&&result.data?.session?.access_token&&result.data?.session?.refresh_token){
+          signedResult=await api.auth.setSession(result.data.session);
+        }
+      } else signedResult=await api.auth.verifyOtp({email:target,token,type:'email'});
+      const {data,error}=signedResult||{};
       if(error||!data?.user){msg('That code didn’t work. Try the latest code, or request another.');return;}
+      shortcutUsername='';challenge='';updateRetryButton();
       const hadClaim=!!pending(); const saved=hadClaim?await saveClaim():false;
       el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);
       if(hadClaim&&!saved){msg('Signed in, but your unlock wasn’t saved. Use the save or return button.');return;}
       returnHome();
     }catch{msg('Couldn’t finish sign-in. Try again.');}finally{lock(false);}
   });
-  el('change-email').addEventListener('click',()=>{codes.value='';target='';guest('Enter an email for a new code.');el('account-email').focus();});
+  el('change-email').addEventListener('click',()=>{codes.value='';target='';shortcutUsername='';challenge='';lastSent=0;updateRetryButton();el('change-email').textContent='Use a different email or request a new code';guest('Enter an email for a new code.');el('account-email').focus();});
   el('sign-out').addEventListener('click',async()=>{if(busy||!api)return;lock(true);try{const {error}=await api.auth.signOut({scope:'local'});if(error){msg('Couldn’t sign out. Try again.');return;}clearPending();returnHome();}finally{lock(false);}});
   claim.addEventListener('click',async()=>{if(busy||!api)return;lock(true);try{if(await saveClaim())await signed();}finally{lock(false);}});
   (async()=>{
@@ -197,7 +242,8 @@
         const {data,error}=await api.auth.getUser();
         if(data?.user&&!error){el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);return;}
       }
-      guest();
+      if(initialUsername){shortcutUsername=initialUsername;await requestUsernameCode();}
+      else guest();
     }catch{msg('Player sign-in is unavailable right now. You can still play as a guest.');}
   })();
 })();

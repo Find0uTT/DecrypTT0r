@@ -391,7 +391,9 @@
         else submit();
       } else if (/^@[A-Za-z0-9][A-Za-z0-9_]{2,19}$/.test(entry) ||
                  (/^[A-Za-z1-9][A-Za-z0-9_]{2,19}$/.test(entry) && /[A-Za-z_]/.test(entry))) {
-        // A shortcut only: do not look up players or send the typed name.
+        try { sessionStorage.setItem('find0utt.username-login.v1',JSON.stringify({
+          username:entry.replace(/^@/,''),at:Date.now()
+        })); } catch {}
         openPage('pages/account.html');
       } else {
         output.hidden = false;
