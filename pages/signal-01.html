@@ -48,8 +48,10 @@
     [hidden] { display:none !important; }
     #echo, #next, #end { scroll-margin-block-start:12px; }
     .invite h2 { font-size:clamp(1.15rem, 5vw, 1.45rem); }
-    .invite .tt { color:#ff7777; font-family:Arial, Helvetica, sans-serif; font-style:normal; font-weight:700; letter-spacing:normal; font-variant:normal; }
-    .invite .zero { color:#ffdf6e; }
+    .tt { color:#ff3131; font-family:Arial, Helvetica, sans-serif; font-style:normal; font-weight:700; letter-spacing:normal; font-variant:normal; }
+    .wordmark { white-space:nowrap; letter-spacing:normal; font-weight:700; }
+    .wordmark .brand-green { color:#4a9951; }
+    .wordmark .brand-zero { color:#ffed24; }
     .invite-actions { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:20px; }
     .invite-actions button { min-height:48px; font-weight:bold; }
     .invite-actions a { color:#b2c7b7; }
@@ -61,13 +63,13 @@
   <main>
     <div class="header">
       <p class="status">Transmission intercepted</p>
-      <p class="stamp">FIND0uTT / FIELD FILE 001</p>
+      <p class="stamp"><span class="wordmark"><span class="brand-green">#Find</span><span class="brand-zero">0</span><span class="brand-green">u</span><span class="tt">TT</span></span> / FIELD FILE 001</p>
     </div>
     <h1>You were paying attention.</h1>
     <p class="message">Most people watch the rain. You read it.</p>
     <section class="chapter invite" id="invitation" aria-labelledby="invite-title">
       <h2 id="invite-title">Do you want to play a game?</h2>
-      <p>Are you willing to travel from <strong class="tt">TT</strong> 2 <strong class="tt">TT</strong> 2 <strong>Find<span class="zero">0</span>u<span class="tt">TT</span></strong> what’s on the other side?</p>
+      <p>Are you willing to travel from <strong class="tt">TT</strong> 2 <strong class="tt">TT</strong> 2 <strong><span class="wordmark"><span class="brand-green">#Find</span><span class="brand-zero">0</span><span class="brand-green">u</span><span class="tt">TT</span></span></strong> what’s on the other side?</p>
       <div class="invite-actions">
         <button id="accept" type="button" hidden>I’m in. Open the gate.</button>
         <a href="../">Not yet</a>
