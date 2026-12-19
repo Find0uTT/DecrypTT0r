@@ -25,15 +25,91 @@
       main { animation: receive .42s ease-out both; }
       @keyframes receive { from { opacity: .25; transform: translateY(5px); } to { opacity: 1; transform: none; } }
     }
+
+    main { position: relative; width: min(100%, 620px); border-top: 3px solid #89e99b; }
+    body { padding: clamp(12px, 4vw, 24px); }
+    .header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; align-items:baseline; }
+    .header .stamp { margin:0 0 12px; }
+    .chapter { margin:20px 0 0; padding:20px 0 0; border-top:1px solid #396848; }
+    .chapter h2 { margin:0 0 8px; font-size:1.15rem; color:#ffdf6e; }
+    .chapter p { margin:0 0 12px; }
+    .pulse { color:#b5ffc3; font-weight:bold; letter-spacing:.17em; }
+    form { display:flex; flex-wrap:wrap; gap:8px; }
+    label { width:100%; font-size:.85rem; }
+    input,button { min-height:44px; padding:8px 12px; border:1px solid #598a67; border-radius:0; font:inherit; }
+    input { min-width:0; flex:1 1 180px; color:#e4f9e8; background:#030905; }
+    button { background:#143320; color:#c3fbd0; cursor:pointer; }
+    button:hover { background:#1d492c; }
+    :is(input,button,summary):focus-visible { outline:2px solid #ffdf6e; outline-offset:3px; }
+    details { margin:12px 0; font-size:.9rem; }
+    summary { color:#aadcb4; cursor:pointer; padding:8px 0; }
+    .feedback { min-height:1.55em; padding-top:8px; color:#ffdf6e; font-size:.9rem; }
+    footer { margin-top:10px; border-top:1px solid #314937; }
+    [hidden] { display:none !important; }
+    #next, #end { scroll-margin-block-start:12px; }
+    @media (max-width:380px) { form button { width:100%; } }
+
   </style>
 </head>
 <body>
   <main>
-    <p class="status">Transmission received</p>
+    <div class="header">
+      <p class="status">Transmission intercepted</p>
+      <p class="stamp">FIND0uTT / FIELD FILE 001</p>
+    </div>
     <h1>You were paying attention.</h1>
-    <p class="message">Most people watch the rain.<br>You read it.</p>
-    <p class="stamp">SIGNAL 01 FOUND</p>
-    <div><a href="../">Return to DecrypTT0r</a></div>
+    <p class="message">Most people watch the rain. You read it.<br>The last transmission got scrambled. See what you can recover.</p>
+    <section class="chapter" aria-labelledby="chapter-one">
+      <h2 id="chapter-one">01 / The Echo</h2>
+      <p class="pulse" aria-label="P X O X R X T X A X L">P X O X R X T X A X L</p>
+      <p>Not every letter is part of the signal. The interference always looks the same.</p>
+      <form id="echo-form">
+        <label for="echo-word">Recovered word</label>
+        <input id="echo-word" name="echo" required maxlength="24" autocomplete="off" spellcheck="false">
+        <button>Transmit</button>
+      </form>
+      <p class="feedback" id="echo-status" aria-live="polite"></p>
+      <details><summary>Need a hint?</summary><p>Ignore the letter that keeps repeating.</p></details>
+    </section>
+    <section class="chapter" id="next" aria-labelledby="chapter-two" hidden>
+      <h2 id="chapter-two" tabindex="-1">02 / The Gate</h2>
+      <p>Signal restored. One last line came through:</p>
+      <p><strong>“I follow you when there’s light. In the dark, I disappear. What am I?”</strong></p>
+      <form id="gate-form">
+        <label for="gate-word">Your answer</label>
+        <input id="gate-word" name="gate" required maxlength="40" autocomplete="off" spellcheck="false">
+        <button>Open gate</button>
+      </form>
+      <p class="feedback" id="gate-status" aria-live="polite"></p>
+      <details><summary>Need a hint?</summary><p>It stretches away from your feet when the sun is low.</p></details>
+    </section>
+    <section class="chapter" id="end" aria-labelledby="end-title" hidden>
+      <h2 id="end-title" tabindex="-1">Gate open / 001 complete</h2>
+      <p>You caught the signal. The next one might not be on a screen.</p>
+      <p><small>End of Field File 001.</small></p>
+    </section>
+    <noscript><p>Turn on JavaScript to play this field file.</p></noscript>
+    <footer><a href="../">Return to DecrypTT0r</a></footer>
   </main>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const normalize = value => value.trim().toLowerCase().replace(/^(?:a|the|my|your)\s+/, '');
+      function listen(form, field, status, answers, unlock, heading, success, retry) {
+        byId(form).addEventListener('submit', event => {
+          event.preventDefault();
+          const input = byId(field);
+          const ok = answers.includes(normalize(input.value));
+          byId(status).textContent = ok ? success : retry;
+          if (!ok) return;
+          byId(unlock).hidden = false;
+          for (const control of byId(form).elements) control.disabled = true;
+          byId(heading).focus();
+        });
+      }
+      listen('echo-form','echo-word','echo-status',['portal'],'next','chapter-two','Signal restored.','Still scrambled. Try again or open the hint.');
+      listen('gate-form','gate-word','gate-status',['shadow'],'end','end-title','Gate unlocked.','The gate didn’t move. Try again or open the hint.');
+    })();
+  </script>
 </body>
 </html>
