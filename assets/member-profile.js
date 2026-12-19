@@ -85,7 +85,7 @@
  }
  function showLocation(code,city){
    const label=locationLabel(code);
-   txt('player-location-line',label?(code==='torii'?label:'On the other side of the Torii in '+(city?city+', ':'')+label)+' ⛩️':'');
+   txt('player-location-line',label?(code==='torii'?label+' ⛩️':'On the other side of the Torii ⛩️ in '+(city?city+', ':'')+label):'');
    hide('player-location-line',!label);
  }
  function draw(p){
