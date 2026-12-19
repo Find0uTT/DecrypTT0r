@@ -28,9 +28,16 @@
    txt('profile-relationship',player.founder_profile?'FOUNDER':player.mine?'YOUR PROFILE':mutual?'FRIENDS':player.following?'FOLLOWING':player.follows_you?'FOLLOWS YOU':'MEMBER');
    txt('follow-player',mutual?'Friends · Unfollow':player.following?'Following · Unfollow':'Follow player');g('follow-player').disabled=busy;
  }
+ function updateTrail(p){
+   const ancestor=g('profile-trail-index'),item=g('profile-trail-player'),handle=g('profile-trail-handle');
+   if(!ancestor||!item||!handle)return;
+   item.hidden=!p;
+   if(p){ancestor.removeAttribute('aria-current');renderHandle(handle,p,false);}
+   else{ancestor.setAttribute('aria-current','page');handle.textContent='';}
+ }
  function draw(p){
 
-   player=p;
+   player=p;updateTrail(p);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
@@ -39,7 +46,7 @@
  }
  function guest(){txt('profile-status','Sign in to view player profiles.');hide('signin-profile',false);}
  async function render(){
-   const rev=++turn; player=null;hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
+   const rev=++turn; player=null;updateTrail(null);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
    for(const k of ['profile-handle','profile-bio-view','connections'])txt(k,'');
    hide('visible-top-eight',true);g('visible-top-eight').replaceChildren();
    if(!window.FindPlayer?.stored()){guest();return;}
