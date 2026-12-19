@@ -75,14 +75,22 @@
    }
    menu.value=code==='hidden'||locationChoices.has(code)?code:'torii';
  }
- function showLocation(code){
+ function setCityField(code,value=''){
+   const enabled=locationChoices.has(code),field=g('profile-city');
+   field.disabled=!enabled;field.value=enabled?value:'';
+   hide('profile-city-field',!enabled);
+ }
+ function validCity(value){
+   return !value||/^[\p{L}\p{M} .’'-]+$/u.test(value)&&/\p{L}/u.test(value);
+ }
+ function showLocation(code,city){
    const label=locationLabel(code);
-   txt('player-location-line',label?(code==='torii'?label:'On the other side of the Torii in '+label):'');
+   txt('player-location-line',label?(code==='torii'?label:'On the other side of the Torii in '+(city?city+', ':'')+label):'');
    hide('player-location-line',!label);
  }
  function draw(p){
 
-   player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location);
+   player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location,p.profile_city);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
@@ -100,7 +108,7 @@
      api=await window.FindPlayer.get();const s=await api.auth.getSession(); if(rev!==turn)return;
      if(s.error||!s.data?.session){guest();return;}
      const t=target();if(!t){txt('profile-status','Enter a full player handle in the terminal.');return;}
-     const {data,error}=await api.rpc('find0utt_player_card_with_location',{p_username:t.username||null,p_key:t.key||null});
+     const {data,error}=await api.rpc('find0utt_player_card_with_city',{p_username:t.username||null,p_key:t.key||null});
      if(rev!==turn)return;
      if(error?.code==='42501'||error?.code==='PGRST301'){guest();return;}
      if(error){txt('profile-status',error.code==='P0001'?'Too many profile lookups. Try again in a minute.':'Couldn’t open this profile. Try reloading.');return;}
@@ -111,18 +119,18 @@
  }
  bind('signin-profile','click',()=>{try{const d=target()||{username:'',key:''};sessionStorage.setItem('find0utt.profile-return.v1',JSON.stringify({...d,at:Date.now()}));}catch{}});
  bind('edit-profile','click',()=>{if(!player?.mine||busy)return;if(!g('profile-form').hidden){style(player.background,player.theme);edit(false);return;}
-   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);setLocationChoice(player.profile_location);txt('edit-status','');edit(true);
+   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);setLocationChoice(player.profile_location);setCityField(player.profile_location,player.profile_city||'');txt('edit-status','');edit(true);
  });
  const showPreview=()=>{const bg=clean(g('profile-bg').value);if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');return;}style(bg,g('profile-theme').value);txt('edit-status','Preview shown. Save to keep it.');};
  bind('preview-bg','click',showPreview);bind('profile-theme','change',showPreview);
  bind('cancel-profile','click',()=>{if(player&&!busy){style(player.background,player.theme);edit(false);g('edit-profile').focus();}});
  bind('profile-form','submit',async ev=>{
-   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value,selectedLocation=g('profile-location').value;
+   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value,selectedLocation=g('profile-location').value;const city=locationChoices.has(selectedLocation)?g('profile-city').value.trim():'';if(!validCity(city)){txt('edit-status','Enter a city name only, without a street address.');g('profile-city').focus();return;}
    if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');g('profile-bg').focus();return;}
    busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
-   try{const r=await api.rpc('find0utt_save_player_profile_with_location',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation});if(rev!==turn)return;
+   try{const r=await api.rpc('find0utt_save_player_profile_with_city',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation,p_city:city||null});if(rev!==turn)return;
      if(r.error||r.data!==true){txt('edit-status',r.error?.message==='PLAYER_TAG_LOCKED'?'That tag hasn’t unlocked yet. Choose an available tag.':'Couldn’t save. Try again.');return;}
-     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation});txt('profile-status','Profile saved.');g('edit-profile').focus();
+     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation,profile_city:city});txt('profile-status','Profile saved.');g('edit-profile').focus();
    }catch{if(rev===turn)txt('edit-status','Couldn’t save. Try again.');}
    finally{busy=false;g('save-profile').disabled=false;if(player)relationship();}
  });
@@ -208,6 +216,7 @@
    }catch{if(rev===turn)txt('top-eight-status','Couldn’t save. Try again.');}
    finally{busy=false;if(rev===turn)g('save-top-eight').disabled=false;}
  });
+ bind('profile-location','change',()=>setCityField(g('profile-location').value));
  bind('copy-profile','click',async()=>{if(!player)return;try{await navigator.clipboard.writeText(new URL('profile.html#id='+player.key,location.href).href);txt('profile-status','Member profile link copied.');}catch{txt('profile-status','Copy the address from your browser. Players need to sign in to open it.');}});
  window.addEventListener('hashchange',render);window.addEventListener('pageshow',e=>{if(e.persisted)void render();});
  window.addEventListener('storage',e=>{if(e.key==='find0utt-player-v1'||e.key===null)void render();});
