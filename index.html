@@ -46,7 +46,15 @@
       font-size: 2.4em;
       text-shadow: 0 0 12px red;
       animation: pulse 1.5s infinite;
-      margin-bottom: 40px;
+      margin-bottom: 8px;
+    }
+    .terminal-tagline {
+      margin: 0 0 32px;
+      padding: 0 18px;
+      color: #f5d99a;
+      font-size: clamp(0.85rem, 3.4vw, 1.05rem);
+      letter-spacing: 0.15em;
+      line-height: 1.45;
     }
     .pulse-input {
       padding: 14px;
@@ -89,6 +97,20 @@
       100% { transform: translateX(0); }
     }
     .shake { animation: shake 0.4s; }
+    .pulse-input { caret-color: #ff5252; }
+    .pulse-input:focus { animation: terminal-caret-colors 3s steps(1, end) infinite; }
+    .pulse-input:focus.shake {
+      animation: terminal-caret-colors 3s steps(1, end) infinite, shake 0.4s;
+    }
+    @keyframes terminal-caret-colors {
+      0%, 100% { caret-color: #ff5252; }
+      33.333% { caret-color: #62f57c; }
+      66.667% { caret-color: #ffe45c; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-input:focus { animation: none; }
+      .pulse-input:focus.shake { animation: shake 0.4s; }
+    }
   </style>
 </head>
 <body>
@@ -96,6 +118,7 @@
 
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
+    <p class="terminal-tagline">I.Y.K.Y.K IF YOU DONT</p>
     <input id="codeInput" class="pulse-input" type="text" placeholder="#Find0uTT">
     <br>
     <button class="pulse-button" onclick="goToFile()">#Find0uTT</button>
