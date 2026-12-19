@@ -105,7 +105,8 @@
     const input = document.getElementById('codeInput');
 
     function goToFile() {
-      const code = input.value.trim().toUpperCase();
+      const entry = input.value.trim();
+      const code = entry.toUpperCase();
 
       if (code === 'FAMILY') {
         window.location.assign('https://find0utt-family.iykykinc8.workers.dev/device/');
@@ -124,6 +125,18 @@
 
       if (links[code]) {
         window.location.href = links[code];
+      } else if (/^\p{L}[\p{L}\p{M} '\u2019-]{0,39}$/u.test(entry)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'https://find0utt-family.iykykinc8.workers.dev/device/gate/';
+        form.hidden = true;
+        const name = document.createElement('input');
+        name.type = 'hidden';
+        name.name = 'name';
+        name.value = entry;
+        form.append(name);
+        document.body.append(form);
+        form.submit();
       } else {
         input.classList.add('shake');
         setTimeout(() => input.classList.remove('shake'), 400);
