@@ -168,8 +168,8 @@
     .command-output a:focus-visible { outline:2px solid #ffed24; outline-offset:2px; }
   </style>
   <link rel="stylesheet" href="assets/gate-transition.css">
-  <link rel="stylesheet" href="assets/entry-feedback.css?v=1">
-  <script defer src="assets/entry-feedback.js?v=1"></script>
+  <link rel="stylesheet" href="assets/entry-feedback.css?v=sound-1">
+  <script defer src="assets/entry-feedback.js?v=sound-1"></script>
   <script defer src="assets/gate-transition.js"></script>
 </head>
 <body>
@@ -180,6 +180,7 @@
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
+    <div class="entry-feedback-controls"><button class="entry-sound-toggle" type="button" data-entry-sound aria-label="Error sound" hidden>Error sound</button></div>
     <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
     <div class="command-shell">
       <label class="command-prompt" for="codeInput"><span id="terminal-player">guest</span>@find0utt:~<b>$</b></label>

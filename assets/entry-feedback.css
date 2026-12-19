@@ -2,3 +2,8 @@
 @media (prefers-reduced-motion:reduce){
   #codeInput.entry-invalid,#shell-input.entry-invalid{transition:none}
 }
+
+.entry-feedback-controls{display:flex;justify-content:center;margin-top:.5rem}
+.entry-sound-toggle{min-height:44px;padding:.35rem .65rem;border:1px solid #406e49;border-radius:4px;background:#070e09;color:#b9dbc0;font:inherit;font-size:.82rem;cursor:pointer}
+.entry-sound-toggle:hover{background:#102519}
+.entry-sound-toggle:focus-visible{outline:2px solid #ffed24;outline-offset:3px}

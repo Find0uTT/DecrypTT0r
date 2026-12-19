@@ -31,5 +31,56 @@
     },395)};
     active.set(input,current);
   }
-  window.FindEntryFeedback={clear,invalid};
+  const soundURL = new URL('entry-error.mp3', document.currentScript.src).href;
+  const soundKey = 'find0utt.entry-sound-muted.v1';
+  const controls = [...document.querySelectorAll('[data-entry-sound]')];
+  let muted = false, audio;
+  function storedMute(){
+    try { return localStorage.getItem(soundKey) === '1'; } catch {}
+    try { return sessionStorage.getItem(soundKey) === '1'; } catch { return muted; }
+  }
+  function applyMute(){
+    for(const button of controls){
+      button.hidden=false;
+      button.setAttribute('aria-pressed',String(!muted));
+      button.textContent='Error sound: '+(muted?'off':'on');
+    }
+    if(muted)audio?.pause();
+  }
+  function prepareAudio(){
+    if(!audio&&!muted&&typeof Audio==='function'){
+      audio=new Audio();
+      audio.preload='auto';
+      audio.volume=0.42;
+      audio.src=soundURL;
+    }
+    return audio;
+  }
+  function play(){
+    if(muted)return;
+    try{
+      const clip=prepareAudio();
+      if(!clip)return;
+      clip.pause();
+      if(clip.readyState>0)clip.currentTime=0;
+      clip.play()?.catch(()=>{});
+    }catch{}
+  }
+  muted=storedMute();applyMute();
+  try{prepareAudio();}catch{}
+  for(const button of controls){
+    button.addEventListener('click',()=>{
+      muted=!muted;
+      try{localStorage.setItem(soundKey,muted?'1':'0');}
+      catch{try{sessionStorage.setItem(soundKey,muted?'1':'0');}catch{}}
+      applyMute();
+      try{prepareAudio();}catch{}
+    });
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key===soundKey||event.key===null){muted=storedMute();applyMute();}
+  });
+  window.addEventListener('pagehide',()=>audio?.pause());
+  window.addEventListener('pageshow',event=>{if(event.persisted){muted=storedMute();applyMute();}});
+  window.FindEntryFeedback={clear,invalid(input){invalid(input);play();}};
 })();
