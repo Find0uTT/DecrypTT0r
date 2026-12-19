@@ -16,21 +16,36 @@
     }
     .matrix-bg {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -2;
-      background: url('https://cdn.pixabay.com/photo/2017/08/30/07/52/matrix-2695645_960_720.jpg') repeat;
-      background-size: cover;
-      opacity: 0.1;
-      animation: scrollBg 30s linear infinite;
-      filter: brightness(1.5) contrast(1.2);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.58;
     }
-    @keyframes scrollBg {
-      from { background-position: 0 0; }
-      to   { background-position: 0 1000px; }
+    .matrix-shade {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 180px, #000b 0, #0007 28%, transparent 68%);
     }
+    .matrix-toggle {
+      position: fixed;
+      z-index: 3;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      min-height: 44px;
+      padding: 8px 12px;
+      color: #b0c3ac;
+      background: #070c08;
+      border: 1px solid #3e6545;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .matrix-toggle:focus-visible { outline: 2px solid #ffe45c; outline-offset: 3px; }
     .pulse-container {
       position: fixed;
       top: 40px;
@@ -129,7 +144,9 @@
   </style>
 </head>
 <body>
-  <div class="matrix-bg"></div>
+  <canvas id="matrixRain" class="matrix-bg" aria-hidden="true"></canvas>
+  <div class="matrix-shade" aria-hidden="true"></div>
+  <button id="matrixToggle" type="button" class="matrix-toggle" hidden>Pause rain</button>
 
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
@@ -185,6 +202,90 @@
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') goToFile();
     });
+  </script>
+  <script>
+    (() => {
+      const canvas = document.getElementById('matrixRain');
+      const toggle = document.getElementById('matrixToggle');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const glyphs = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノ';
+      const step = 17;
+      let width = 0, height = 0, lanes = [], last = null, raf = null, paused = motion.matches;
+      const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+
+      function stream(x, initial) {
+        const count = 6 + Math.floor(Math.random() * 12);
+        return {
+          x, y: initial ? Math.random() * (height + count * step) - count * step : -Math.random() * height * 0.45,
+          speed: 42 + Math.random() * 125,
+          count, chars: Array.from({length: count}, glyph),
+          row: -1
+        };
+      }
+
+      function paint(dt) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < lanes.length; i++) {
+          let s = lanes[i];
+          s.y += dt * s.speed;
+          if (s.y - s.count * step > height) s = lanes[i] = stream(s.x, false);
+          const row = Math.floor(s.y / step);
+          if (row !== s.row) {
+            s.row = row;
+            s.chars.unshift(glyph());
+            s.chars.pop();
+          }
+          for (let j = s.count - 1; j >= 0; j--) {
+            const y = (row - j) * step;
+            if (y < 0 || y > height) continue;
+            ctx.fillStyle = j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
+            ctx.fillText(s.chars[j], s.x, y);
+          }
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth; height = window.innerHeight;
+        const scale = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.font = '15px monospace';
+        ctx.textBaseline = 'top';
+        lanes = Array.from({length: Math.ceil(width / step)}, (_, i) => stream(i * step, true));
+        paint(0);
+      }
+
+      function tick(now) {
+        raf = null;
+        if (paused || document.hidden) return;
+        if (last === null || now - last >= 38) {
+          paint(last === null ? 0 : Math.min(0.08, (now - last) / 1000));
+          last = now;
+        }
+        raf = requestAnimationFrame(tick);
+      }
+
+      function sync() {
+        toggle.textContent = paused ? 'Play rain' : 'Pause rain';
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+        last = null;
+        if (!paused && !document.hidden) raf = requestAnimationFrame(tick);
+      }
+
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => { paused = !paused; sync(); });
+      window.addEventListener('resize', resize, {passive:true});
+      document.addEventListener('visibilitychange', sync);
+      const preferenceChanged = event => { paused = event.matches; sync(); };
+      if (motion.addEventListener) motion.addEventListener('change', preferenceChanged);
+      else if (motion.addListener) motion.addListener(preferenceChanged);
+      resize();
+      sync();
+    })();
   </script>
 </body>
 </html>
