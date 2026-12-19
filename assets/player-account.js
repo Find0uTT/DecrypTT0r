@@ -1,5 +1,7 @@
 (() => {
   const el=id=>document.getElementById(id), msg=(txt)=>{el('account-note').textContent=txt;};
+  const verification=el('email-verification-status');
+  function setVerification(text=''){verification.textContent=text;verification.hidden=!text;}
   const emailForm=el('email-form'), codeForm=el('code-form'), vault=el('player-vault'), codes=el('account-code'), claim=el('claim-button'), controls=el('account-controls');
   const itemKey='find0utt.pending-claim.v1', title=t=>t.charAt(0).toUpperCase()+t.slice(1)+' Project Tee';
   const allowed=/^(alpha|beta|sigma|gamma|delta|omega)$/;
@@ -28,6 +30,7 @@
     emailForm.hidden=true;codeForm.hidden=false;controls.hidden=false;
     el('change-email').hidden=false;el('sign-out').hidden=true;
     el('change-email').textContent='Sign in with email instead';
+    setVerification('Email verification pending.');
     lock(true);updateRetryButton();msg('Requesting a one-time code…');
     try{
       const {data,error}=await api.functions.invoke('player-username-login',{
@@ -176,8 +179,9 @@
   const pending=()=>{try{const d=JSON.parse(sessionStorage.getItem(itemKey)||'null');return d&&allowed.test(d.type)&&Number.isFinite(d.at)&&Date.now()-d.at>=0&&Date.now()-d.at<1200000?d.type:null;}catch{return null;}};
   const clearPending=()=>{try{sessionStorage.removeItem(itemKey);}catch{}};
   const lock=value=>{busy=value;[...emailForm.elements,...codeForm.elements,claim,el('sign-out')].forEach(x=>x.disabled=value);setProfileControls();};
-  function guest(text){hideProfile();emailForm.hidden=false;vault.hidden=true;codeForm.hidden=true;controls.hidden=true;msg(text||'Enter your email to get a one-time sign-in code.');}
+  function guest(text){setVerification('');hideProfile();emailForm.hidden=false;vault.hidden=true;codeForm.hidden=true;controls.hidden=true;msg(text||'Enter your email to get a one-time sign-in code.');}
   async function signed(id){
+    setVerification('Email verified. Full player access enabled.');
     if(id)void loadProfile(id);
     emailForm.hidden=true;codeForm.hidden=true;controls.hidden=false;vault.hidden=false;target='';codes.value='';
     const {data,error}=await api.from('player_vault').select('shirt_type,saved_at').order('saved_at',{ascending:false});
@@ -217,6 +221,7 @@
     try{
       const {error}=await api.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
       if(error){msg('Couldn’t send a code right now. Check the address and try again in a minute.');return;}
+      setVerification('Email verification pending.');
       lastSent=Date.now();target=email;emailForm.hidden=true;codeForm.hidden=false;controls.hidden=false;el('change-email').hidden=false;el('sign-out').hidden=true;
       msg('Check your inbox or spam folder. Enter the one-time code here.');codes.focus();
     }catch{msg('Couldn’t reach sign-in. Try again in a minute.');}finally{lock(false);if(target)codes.focus();}
@@ -237,6 +242,7 @@
       } else signedResult=await api.auth.verifyOtp({email:target,token,type:'email'});
       const {data,error}=signedResult||{};
       if(error||!data?.user){msg('That code didn’t work. Try the latest code, or request another.');return;}
+      if(!data.user.email_confirmed_at){setVerification('Email verification pending.');msg('Your email isn’t verified yet. Request a new code and try again.');return;}
       shortcutUsername='';challenge='';updateRetryButton();
       const hadClaim=!!pending(); const saved=hadClaim?await saveClaim():false;
       el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);
@@ -252,7 +258,7 @@
       api=await window.FindPlayer.get();
       if(window.FindPlayer.stored()){
         const {data,error}=await api.auth.getUser();
-        if(data?.user&&!error){
+        if(data?.user?.email_confirmed_at&&!error){
           const next=profileDestination();
           if(next){window.location.replace(new URL(next,window.location.href).href);return;}
           el('change-email').hidden=true;el('sign-out').hidden=false;await signed(data.user.id);return;
