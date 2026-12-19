@@ -1,0 +1,4 @@
+#codeInput.entry-invalid,#shell-input.entry-invalid{border-color:#ff856b;background:#260e0b;box-shadow:0 0 0 2px #ff856b}
+@media (prefers-reduced-motion:reduce){
+  #codeInput.entry-invalid,#shell-input.entry-invalid{transition:none}
+}

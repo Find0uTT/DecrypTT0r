@@ -61,7 +61,7 @@
  function answer(letter){
   if(phase!=='quiz'&&phase!=='tie'){sh.print('There is no pending question. Use 0start or 0restart.','error');return;}
   const i='ABCDEF'.indexOf(letter.toUpperCase());
-  if(!/^[a-f]$/i.test(letter)||i<0||!picks[i]){sh.print('That letter isn’t an option for this question.','error');return;}
+  if(!/^[a-f]$/i.test(letter)||i<0||!picks[i]){sh.invalid('That letter isn’t an option for this question.');return;}
   const id=picks[i][1];
   if(phase==='tie'){done(id);return;}
   scores[id]++;step++;
@@ -91,7 +91,7 @@
   if(cmd==='0share'){openShare();return;}
   if(cmd==='0vault'||cmd==='0save'){if(result!==null){try{sessionStorage.setItem('find0utt.pending-claim.v1',JSON.stringify({type:profiles[result][0].toLowerCase(),at:Date.now()}));}catch{sh.print('This browser could not hold the result while you sign in.','error');return;}}sh.navigate('account.html');return;}
   if(cmd==='0buy'){sh.print('Buying a shirt requires a #Find0uTT account. Checkout isn’t open yet.','error');return;}
-  sh.print('Unknown command. Type 0helpme.','error');
+  sh.invalid('Unknown command. Type 0helpme.');
  });
  buttons.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>sh.run('0answer '+b.dataset.letter)));
 })();

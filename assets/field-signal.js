@@ -36,7 +36,7 @@
     }
     if(cmd==='0answer'){
       if(stage===0||stage===3){state();return;}
-      if(!arg){sh.print('Usage: 0answer <word>');return;}
+      if(!arg){sh.invalid('Usage: 0answer <word>');return;}
       const answer=arg.toLowerCase().replace(/^(?:a|the|my|your)\s+/,'');
       if(stage===1&&answer==='portal'){stage=2;sh.print('Signal restored.','info');gate();return;}
       if(stage===2&&answer==='shadow'){
@@ -47,8 +47,8 @@
         sh.link('Open the Archive','archive.html?view=terminal#signal-01');
         return;
       }
-      sh.print('No match. Try again or type 0hint.','error');return;
+      sh.invalid('No match. Try again or type 0hint.');return;
     }
-    sh.print('Unknown command. Type 0helpme.','error');
+    sh.invalid('Unknown command. Type 0helpme.');
   });
 })();

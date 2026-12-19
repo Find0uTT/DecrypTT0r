@@ -118,20 +118,8 @@
       50%  { text-shadow: 0 0 14px red; }
       100% { text-shadow: 0 0 6px red; }
     }
-    @keyframes shake {
-      0% { transform: translateX(0); }
-      20% { transform: translateX(-10px); }
-      40% { transform: translateX(10px); }
-      60% { transform: translateX(-10px); }
-      80% { transform: translateX(10px); }
-      100% { transform: translateX(0); }
-    }
-    .shake { animation: shake 0.4s; }
     .pulse-input { caret-color: #ff5252; }
     .pulse-input:focus { animation: terminal-caret-colors 3s steps(1, end) infinite; }
-    .pulse-input:focus.shake {
-      animation: terminal-caret-colors 3s steps(1, end) infinite, shake 0.4s;
-    }
     @keyframes terminal-caret-colors {
       0%, 100% { caret-color: #ff5252; }
       33.333% { caret-color: #62f57c; }
@@ -139,7 +127,6 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .pulse-input:focus { animation: none; }
-      .pulse-input:focus.shake { animation: shake 0.4s; }
     }
     .command-shell, .command-output {
       width: min(86%, 430px);
@@ -181,6 +168,8 @@
     .command-output a:focus-visible { outline:2px solid #ffed24; outline-offset:2px; }
   </style>
   <link rel="stylesheet" href="assets/gate-transition.css">
+  <link rel="stylesheet" href="assets/entry-feedback.css?v=1">
+  <script defer src="assets/entry-feedback.js?v=1"></script>
   <script defer src="assets/gate-transition.js"></script>
 </head>
 <body>
@@ -274,6 +263,7 @@
       const entry = input.value.trim();
       const code = entry.toUpperCase();
       if (!entry) return;
+      window.FindEntryFeedback?.clear(input);
       const entered = entry.toLowerCase().replace(/\s+/g, ' ');
       const command = entered === '0help' ? '0helpme' : entered;
       if (publicCommands.has(command)) { runPublicCommand(command); return; }
@@ -301,6 +291,7 @@
         printCommand('Commands start with 0. Try 0' + command + '.');
         output.scrollTop = output.scrollHeight;
         input.focus();
+        window.FindEntryFeedback?.invalid(input);
         return;
       }
 
@@ -343,12 +334,12 @@
         printCommand('Code not recognized. Try again, or type 0helpme.');
         output.scrollTop = output.scrollHeight;
         input.focus();
-        input.classList.add('shake');
-        setTimeout(() => input.classList.remove('shake'), 400);
+        window.FindEntryFeedback?.invalid(input);
       }
     }
 
     window.onload = () => input.focus();
+    input.addEventListener('input', () => window.FindEntryFeedback?.clear(input));
     input.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'Enter') {

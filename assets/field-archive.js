@@ -25,22 +25,23 @@
     if(cmd==='0exit'){sh.navigate('../');return;}
     if(!open){
       if(cmd==='0signal'){sh.navigate('signal-01.html');return;}
-      sh.print('Archive locked. Complete Signal 01 first.','error');
+      if (['0helpme','0ls','0find','0read'].includes(cmd)) sh.print('Archive locked. Complete Signal 01 first.','error');
+      else sh.invalid('Archive locked. Complete Signal 01 first.');
       sh.print('Type 0signal to open it, or 0exit to return.');
       return;
     }
     if(cmd==='0helpme'){sh.print('0helpme  show commands\n0ls  list books\n0find <title or author>  search\n0read <number>  open a PDF\n0clear  clear screen\n0exit  return to terminal');return;}
     if(cmd==='0ls'){list('');return;}
-    if(cmd==='0find'){if(!arg)sh.print('Usage: 0find <title or author>');else list(arg);return;}
+    if(cmd==='0find'){if(!arg)sh.invalid('Usage: 0find <title or author>');else list(arg);return;}
     if(cmd==='0read'){
       if(state!=='ready'){sh.print('Catalog not ready.','error');return;}
       const book=/^\d{1,6}$/.test(arg)&&books.find(b=>b.id===Number(arg));
-      if(!book){sh.print('Book not found. Run 0ls for book numbers.','error');return;}
+      if(!book){sh.invalid('Book not found. Run 0ls for book numbers.');return;}
       sh.print('Opening '+book.title+'…');
       sh.link('Open PDF: '+book.title,book.url);
       sh.navigate(book.url);return;
     }
-    sh.print('Unknown command. Type 0helpme.','error');
+    sh.invalid('Unknown command. Type 0helpme.');
   });
   if(!open){
     sh.print('Archive locked. Complete Signal 01 to unlock it.','error');
