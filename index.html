@@ -162,7 +162,7 @@
     }
     .command-output {
       box-sizing: border-box;
-      margin-top: 18px;
+      margin-bottom: 14px;
       padding: 10px 12px;
       max-height: min(34vh, 235px);
       overflow: auto;
@@ -189,12 +189,12 @@
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
+    <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
     <div class="command-shell">
       <label class="command-prompt" for="codeInput">guest@find0utt:~<b>$</b></label>
       <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0help" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
     </div>
     <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
-    <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
   </div>
 
   <script>
