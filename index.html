@@ -168,6 +168,9 @@
     .command-output .command-entered { color: #8ce39f; }
     .command-output a { display:inline-flex; align-items:center; min-height:44px; color:#8ce39f; text-underline-offset:.22em; }
     .command-output a:focus-visible { outline:2px solid #ffed24; outline-offset:2px; }
+    .command-output .command-social-caption { margin:0; color:#c8e8cf; }
+    .command-output .command-social-links { display:flex; flex-wrap:wrap; gap:0 .85rem; }
+    .command-output:has(> .command-socials:last-child) { max-height:min(235px,max(34vh,11rem)); }
   </style>
   <link rel="stylesheet" href="assets/gate-transition.css">
   <link rel="stylesheet" href="assets/entry-feedback.css?v=sound-2">
@@ -232,17 +235,23 @@
             ['Instagram', 'https://www.instagram.com/find0utt_/?hl=en-gb'],
             ['TikTok', 'https://www.tiktok.com/@.find0utt']
           ];
-          const line = document.createElement('pre');
-          routes.forEach(([label, url], i) => {
-            if (i) line.append(document.createTextNode('\n'));
+          const group = document.createElement('div');
+          group.className = 'command-socials';
+          const caption = document.createElement('p');
+          caption.className = 'command-social-caption';
+          caption.textContent = 'Follow for news and updates and chances to win prizes 💲 🎁';
+          const links = document.createElement('div');
+          links.className = 'command-social-links';
+          routes.forEach(([label, url]) => {
             const link = document.createElement('a');
             link.href = url;
             link.textContent = label;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            line.append(link);
+            links.append(link);
           });
-          output.append(line);
+          group.append(caption, links);
+          output.append(group);
           while (output.childElementCount > 16) output.firstElementChild.remove();
         } else printCommand(responses[command]);
         output.scrollTop = output.scrollHeight;
