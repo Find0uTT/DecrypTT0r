@@ -1,0 +1,16 @@
+.chapter{margin:1rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.chapter h2{margin:0;color:var(--green);font-size:1.2rem}
+.chapter h3{margin:0;font-size:1rem;color:var(--copy)}
+.chapter p{margin:.45rem 0}
+.milestone,.social-row{padding:.8rem;margin:.6rem 0;border:1px solid var(--line);background:#0a150e}
+.social-row{display:grid;gap:.4rem}
+.social-row label,.share label{color:var(--green)}
+.social-input{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.social-input input,.share textarea{font:inherit;color:var(--copy);background:#030705;border:1px solid #42614a;padding:.5rem;min-width:0}
+.social-input input{flex:1 1 13rem;min-height:44px}
+.social-row p{margin:.15rem 0;overflow-wrap:anywhere}
+.social-row a{overflow-wrap:anywhere;display:inline-flex;align-items:center;min-height:44px}
+.share textarea{display:block;width:100%;resize:vertical}
+.share textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.66}
+@media(max-width:420px){.social-input input{flex-basis:100%}}
