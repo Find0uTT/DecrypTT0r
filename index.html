@@ -310,7 +310,11 @@
     window.onload = () => input.focus();
     input.addEventListener('keydown', e => {
       if (e.isComposing) return;
-      if (e.key === 'Enter') { goToFile(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!e.repeat) goToFile();
+        return;
+      }
       if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && commandHistory.length) {
         e.preventDefault();
