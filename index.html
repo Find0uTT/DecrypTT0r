@@ -92,9 +92,11 @@
       cursor: pointer;
       box-shadow: 0 0 12px red;
     }
+    .pulse-button .wordmark-green { color: #4a9951; }
+    .pulse-button .wordmark-zero { color: #ffed24; }
+    .pulse-button .wordmark-tt { color: #ff3131; }
     .pulse-button:hover {
-      background: red;
-      color: black;
+      background: #17100e;
     }
     @keyframes pulse {
       0%   { text-shadow: 0 0 6px red; }
@@ -134,7 +136,7 @@
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
     <input id="codeInput" class="pulse-input" type="text" placeholder="#Find0uTT">
     <br>
-    <button class="pulse-button" onclick="goToFile()">#Find0uTT</button>
+    <button class="pulse-button" onclick="goToFile()" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
   </div>
 
   <script>
