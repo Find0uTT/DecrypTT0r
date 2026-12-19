@@ -46,7 +46,13 @@
     .feedback { min-height:1.55em; padding-top:8px; color:#ffdf6e; font-size:.9rem; }
     footer { margin-top:10px; border-top:1px solid #314937; }
     [hidden] { display:none !important; }
-    #next, #end { scroll-margin-block-start:12px; }
+    #echo, #next, #end { scroll-margin-block-start:12px; }
+    .invite h2 { font-size:clamp(1.15rem, 5vw, 1.45rem); }
+    .invite .tt { color:#ff7777; }
+    .invite .zero { color:#ffdf6e; }
+    .invite-actions { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:20px; }
+    .invite-actions button { min-height:48px; font-weight:bold; }
+    .invite-actions a { color:#b2c7b7; }
     @media (max-width:380px) { form button { width:100%; } }
 
   </style>
@@ -58,9 +64,18 @@
       <p class="stamp">FIND0uTT / FIELD FILE 001</p>
     </div>
     <h1>You were paying attention.</h1>
-    <p class="message">Most people watch the rain. You read it.<br>The last transmission got scrambled. See what you can recover.</p>
-    <section class="chapter" aria-labelledby="chapter-one">
-      <h2 id="chapter-one">01 / The Echo</h2>
+    <p class="message">Most people watch the rain. You read it.</p>
+    <section class="chapter invite" id="invitation" aria-labelledby="invite-title">
+      <h2 id="invite-title">Do you want to play a game?</h2>
+      <p>Are you willing to travel from <strong class="tt">TT</strong> 2 <strong class="tt">TT</strong> 2 <strong>Find<span class="zero">0</span>u<span class="tt">TT</span></strong> what’s on the other side?</p>
+      <div class="invite-actions">
+        <button id="accept" type="button" hidden>I’m in. Open the gate.</button>
+        <a href="../">Not yet</a>
+      </div>
+    </section>
+    <section class="chapter" id="echo" aria-labelledby="chapter-one" hidden>
+      <h2 id="chapter-one" tabindex="-1">01 / The Echo</h2>
+      <p>The last transmission got scrambled. See what you can recover.</p>
       <p class="pulse" aria-label="P X O X R X T X A X L">P X O X R X T X A X L</p>
       <p>Not every letter is part of the signal. The interference always looks the same.</p>
       <form id="echo-form">
@@ -89,7 +104,7 @@
       <p><small>End of Field File 001.</small></p>
     </section>
     <noscript><p>Turn on JavaScript to play this field file.</p></noscript>
-    <footer><a href="../">Return to DecrypTT0r</a></footer>
+    <footer id="game-footer" hidden><a href="../">Return to DecrypTT0r</a></footer>
   </main>
   <script>
     (() => {
@@ -109,6 +124,13 @@
       }
       listen('echo-form','echo-word','echo-status',['portal'],'next','chapter-two','Signal restored.','Still scrambled. Try again or open the hint.');
       listen('gate-form','gate-word','gate-status',['shadow'],'end','end-title','Gate unlocked.','The gate didn’t move. Try again or open the hint.');
+      byId('accept').addEventListener('click', () => {
+        byId('invitation').hidden = true;
+        byId('echo').hidden = false;
+        byId('game-footer').hidden = false;
+        byId('chapter-one').focus();
+      });
+      byId('accept').hidden = false;
     })();
   </script>
 </body>
