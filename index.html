@@ -244,7 +244,7 @@
       if (publicCommands.has(command)) { runPublicCommand(command); return; }
 
       if (command === '0follow the code') {
-        window.location.href = 'pages/signal-01.html';
+        window.location.assign('pages/signal-01.html');
         return;
       }
       if (command === 'follow the code' || publicCommands.has('0' + command)) {
@@ -270,9 +270,10 @@
         '1131518' : 'pages/amor-fati.html',
       };
 
-      if (links[code]) {
-        window.location.href = links[code];
-      } else if (/^\p{L}[\p{L}\p{M} '\u2019-]{0,39}$/u.test(entry)) {
+      const familyName = /^family\s+(\p{L}[\p{L}\p{M} '\u2019-]{0,39})$/iu.exec(entry);
+      if (Object.hasOwn(links, code)) {
+        window.location.assign(links[code]);
+      } else if (familyName) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = 'https://find0utt-family.iykykinc8.workers.dev/device/gate/';
@@ -280,11 +281,15 @@
         const name = document.createElement('input');
         name.type = 'hidden';
         name.name = 'name';
-        name.value = entry;
+        name.value = familyName[1];
         form.append(name);
         document.body.append(form);
         form.submit();
       } else {
+        output.hidden = false;
+        printCommand('Code not recognized. Try again, or type 0help.');
+        output.scrollTop = output.scrollHeight;
+        input.focus();
         input.classList.add('shake');
         setTimeout(() => input.classList.remove('shake'), 400);
       }
