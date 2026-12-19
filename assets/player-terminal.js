@@ -31,7 +31,7 @@
       show('player');
       const result=await api.from('player_profiles').select('username').eq('player_id',data.user.id).maybeSingle();
       if(turn!==revision)return;
-      if(!result.error&&valid.test(result.data?.username||''))show(result.data.username);
+      if(!result.error&&valid.test(result.data?.username||''))show('#'+result.data.username);
     }catch{
       if(turn===revision&&!verified)show('guest');
     }

@@ -77,7 +77,7 @@
   function setProfile(row,nextFree=0){
     profileCurrent=row?.username||null;
     profileNextFree=Math.max(nextFreeFrom(row),nextFree);
-    profileName.value=profileCurrent||'';
+    profileName.value=profileCurrent?'#'+profileCurrent:'';
     profileReady=true;
     refreshProfileTimer();
   }
@@ -120,7 +120,7 @@
     if(data)setProfile(data,serverNextFree);
     else if(serverNextFree){
       profileNextFree=serverNextFree;
-      profileName.value=profileCurrent||'';
+      profileName.value=profileCurrent?'#'+profileCurrent:'';
       refreshProfileTimer();
     }
     if(profileNextFree>0)profileMessage(cooldownMessage());
@@ -131,11 +131,11 @@
   profileRetry.addEventListener('click',()=>{if(profileOwner&&!busy&&!profileBusy)void loadProfile(profileOwner);});
   profileForm.addEventListener('submit',async e=>{
     e.preventDefault();if(!api||!profileOwner||!profileReady||profileBusy||busy)return;
-    const username=profileName.value.trim();
+    const username=profileName.value.trim().replace(/^#/,'');
     if(profileLocked()){profileMessage(cooldownMessage());return;}
     if(!validUsername.test(username)){profileMessage('Use 3 to 20 letters, numbers, or underscores, starting with a letter or number.');return;}
     if(reservedUsernames.has(username.toLowerCase())){profileMessage('That username is reserved. Try a different one.');return;}
-    if(username===profileCurrent){profileName.value=username;profileMessage('That’s already your username.');return;}
+    if(username===profileCurrent){profileName.value='#'+username;profileMessage('That’s already your username.');return;}
     const id=profileOwner, turn=++profileTurn;
     profileBusy=true;setProfileControls();profileMessage('Saving your username…');
     try {
@@ -159,7 +159,7 @@
             if(profileLocked()){
               profileMessage(cooldownMessage());return;
             }
-            profileName.value=username;
+            profileName.value='#'+username;
             profileMessage('This account now has a username. Review your choice and save again to change it.');return;
           }
         }
