@@ -33,7 +33,7 @@
    player=p;
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
-   txt('profile-status','');txt('profile-handle','#'+p.username);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
+   txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
    for(const k of ['edit-profile','show-friends','show-top-eight','manage-profile','my-achievements'])hide(k,!p.mine);
    hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab('about');paintVisible();hide('profile-card',false);
  }
@@ -100,7 +100,12 @@
  });
 
  function rowOK(row){return !!(row&&name.test(row.username||'')&&id.test(row.key||''));}
- function memberLink(row){const a=document.createElement('a');a.href='#id='+row.key;a.textContent='#'+row.username;return a;}
+ function renderHandle(node,row,founder){
+   const value='#'+row.username;
+   if(window.FindHandleLook)window.FindHandleLook.render(node,value,founder?'founder-crown':'');
+   else node.textContent=value;
+ }
+ function memberLink(row){const a=document.createElement('a');a.href='#id='+row.key;renderHandle(a,row,row.key===player?.founder?.key);return a;}
  function textEl(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
  function shelf(founder,seven){
    const list=document.createElement('ol');list.className='top8-grid';

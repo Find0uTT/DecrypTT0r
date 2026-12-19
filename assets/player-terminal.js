@@ -3,7 +3,10 @@
   if(!player||!window.FindPlayer)return;
   const valid=/^[A-Za-z0-9][A-Za-z0-9_]{2,19}$/;
   let api,pending,revision=0;
-  const show=text=>{player.textContent=text;};
+  const show=(text,look='')=>{
+    if(window.FindHandleLook)window.FindHandleLook.render(player,text,look);
+    else player.textContent=text;
+  };
   const showGuest=()=>{++revision;show('guest');};
   async function signOut(){
     try {
@@ -37,9 +40,9 @@
       if(error||!data?.user?.id){show('guest');return;}
       verified=true;
       show('player');
-      const result=await api.from('player_profiles').select('username').eq('player_id',data.user.id).maybeSingle();
+      const result=await api.rpc('find0utt_terminal_identity');
       if(turn!==revision)return;
-      if(!result.error&&valid.test(result.data?.username||''))show('#'+result.data.username);
+      if(!result.error&&valid.test(result.data?.username||''))show('#'+result.data.username,result.data.founder===true?'founder-crown':'');
     }catch{
       if(turn===revision&&!verified)show('guest');
     }
