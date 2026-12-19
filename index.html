@@ -49,12 +49,25 @@
       margin-bottom: 8px;
     }
     .terminal-tagline {
-      margin: 0 0 32px;
+      margin: 0 0 26px;
       padding: 0 18px;
-      color: #f5d99a;
-      font-size: clamp(0.85rem, 3.4vw, 1.05rem);
-      letter-spacing: 0.15em;
-      line-height: 1.45;
+      font-family: Rockwell, "Georgia", "Times New Roman", serif;
+      font-weight: 900;
+      line-height: 1;
+      color: #59a96b;
+      -webkit-text-stroke: 0.45px #0b1b10;
+      text-shadow: 1px 0 #07110a, -1px 0 #07110a, 0 1px #07110a, 0 -1px #07110a, 1px 2px #12271a;
+    }
+    .terminal-tagline span { display: block; }
+    .terminal-tagline .tagline-initials {
+      font-size: clamp(1.55rem, 4.8vw, 2.05rem);
+      letter-spacing: 0.045em;
+    }
+    .terminal-tagline .tagline-rest {
+      margin-top: 7px;
+      font-size: clamp(0.8rem, 2.6vw, 1.08rem);
+      letter-spacing: 0.11em;
+      word-spacing: 0.48em;
     }
     .pulse-input {
       padding: 14px;
@@ -118,7 +131,7 @@
 
   <div class="pulse-container">
     <h1 class="pulse-heading">🔐 DecrypTT0r 🔐</h1>
-    <p class="terminal-tagline">I.Y.K.Y.K IF YOU DONT</p>
+    <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
     <input id="codeInput" class="pulse-input" type="text" placeholder="#Find0uTT">
     <br>
     <button class="pulse-button" onclick="goToFile()">#Find0uTT</button>
