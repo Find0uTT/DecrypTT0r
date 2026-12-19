@@ -35,9 +35,30 @@
    if(p){ancestor.removeAttribute('aria-current');renderHandle(handle,p,false);}
    else{ancestor.setAttribute('aria-current','page');handle.textContent='';}
  }
+ function joinLabel(value){
+   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return '';
+   const d=new Date(value+'T00:00:00Z');
+   return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'}).format(d):'';
+ }
+ function displayTag(p){
+   const when=joinLabel(p.joined_date);
+   const line=p.player_tag==='womb'&&p.founder_profile?'Finding0uTT since the womb':(p.player_tag==='finding'?'Finding0uTT':'Member')+(when?' since '+when:'');
+   txt('player-since-tag',line);
+   const time=g('player-joined');time.textContent=when;time.dateTime=when?p.joined_date:'';
+   hide('player-joined-line',!(when&&p.player_tag==='womb'&&p.founder_profile));
+ }
+ function tagEditor(p){
+   const select=g('profile-tag'),when=joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),womb=select.querySelector('[value="womb"]'),member=select.querySelector('[value="member"]');
+   member.textContent=when?'Member since '+when:'Member since';
+   finding.textContent=(when?'Finding0uTT since '+when:'Finding0uTT since')+(p.finding_unlocked?'':' (locked)');
+   finding.disabled=p.finding_unlocked!==true;
+   womb.hidden=p.founder_profile!==true;womb.disabled=womb.hidden;
+   select.value=p.player_tag||'member';
+   txt('profile-tag-help',p.finding_unlocked?'Choose which tag other signed-in players see.':'Earn First Vault Unlock by saving a shirt concept to unlock the Finding0uTT tag.');
+ }
  function draw(p){
 
-   player=p;updateTrail(p);
+   player=p;updateTrail(p);displayTag(p);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
@@ -55,7 +76,7 @@
      api=await window.FindPlayer.get();const s=await api.auth.getSession(); if(rev!==turn)return;
      if(s.error||!s.data?.session){guest();return;}
      const t=target();if(!t){txt('profile-status','Enter a full player handle in the terminal.');return;}
-     const {data,error}=await api.rpc('find0utt_player_card_full',{p_username:t.username||null,p_key:t.key||null});
+     const {data,error}=await api.rpc('find0utt_player_card_with_tag',{p_username:t.username||null,p_key:t.key||null});
      if(rev!==turn)return;
      if(error?.code==='42501'||error?.code==='PGRST301'){guest();return;}
      if(error){txt('profile-status',error.code==='P0001'?'Too many profile lookups. Try again in a minute.':'Couldn’t open this profile. Try reloading.');return;}
@@ -66,18 +87,18 @@
  }
  bind('signin-profile','click',()=>{try{const d=target()||{username:'',key:''};sessionStorage.setItem('find0utt.profile-return.v1',JSON.stringify({...d,at:Date.now()}));}catch{}});
  bind('edit-profile','click',()=>{if(!player?.mine||busy)return;if(!g('profile-form').hidden){style(player.background,player.theme);edit(false);return;}
-   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';txt('edit-status','');edit(true);
+   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);txt('edit-status','');edit(true);
  });
  const showPreview=()=>{const bg=clean(g('profile-bg').value);if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');return;}style(bg,g('profile-theme').value);txt('edit-status','Preview shown. Save to keep it.');};
  bind('preview-bg','click',showPreview);bind('profile-theme','change',showPreview);
  bind('cancel-profile','click',()=>{if(player&&!busy){style(player.background,player.theme);edit(false);g('edit-profile').focus();}});
  bind('profile-form','submit',async ev=>{
-   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value);
+   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value;
    if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');g('profile-bg').focus();return;}
    busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
-   try{const r=await api.rpc('find0utt_save_player_appearance',{p_bio:bio,p_theme:theme,p_background:bg});if(rev!==turn)return;
-     if(r.error||r.data!==true){txt('edit-status','Couldn’t save. Try again.');return;}
-     edit(false);draw({...player,bio,theme,background:bg});txt('profile-status','Profile saved.');g('edit-profile').focus();
+   try{const r=await api.rpc('find0utt_save_player_profile_with_tag',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag});if(rev!==turn)return;
+     if(r.error||r.data!==true){txt('edit-status',r.error?.message==='PLAYER_TAG_LOCKED'?'That tag hasn’t unlocked yet. Choose an available tag.':'Couldn’t save. Try again.');return;}
+     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag});txt('profile-status','Profile saved.');g('edit-profile').focus();
    }catch{if(rev===turn)txt('edit-status','Couldn’t save. Try again.');}
    finally{busy=false;g('save-profile').disabled=false;if(player)relationship();}
  });
