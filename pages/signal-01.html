@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060a07">
+  <title>Signal 01 | DecrypTT0r</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      font: 16px/1.55 ui-monospace, "Courier New", monospace; color: #d3ecd9;
+      background: radial-gradient(ellipse at 50% 45%, #112719 0, #060a07 70%); }
+    main { width: min(100%, 550px); padding: clamp(23px, 6vw, 48px); border: 1px solid #396848;
+      background: #07100af2; box-shadow: 0 0 42px #2b9d4320; }
+    .status { margin: 0 0 14px; color: #8cda9d; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; }
+    .status::before { content: "●"; margin-right: .65em; color: #9bffab; }
+    h1 { margin: 0 0 18px; font-size: clamp(1.75rem, 7vw, 3.15rem); letter-spacing: -.055em; line-height: 1.03; color: #9bffab; }
+    .message { margin: 0; }
+    .stamp { display: inline-block; padding: 4px 9px; margin: 19px 0 25px; border: 1px solid #735b26; color: #ffdf6e; font-size: .82rem; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: #a0edaf; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid #ffdf6e; outline-offset: 5px; }
+    @media (prefers-reduced-motion: no-preference) {
+      main { animation: receive .42s ease-out both; }
+      @keyframes receive { from { opacity: .25; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="status">Transmission received</p>
+    <h1>You were paying attention.</h1>
+    <p class="message">Most people watch the rain.<br>You read it.</p>
+    <p class="stamp">SIGNAL 01 FOUND</p>
+    <div><a href="../">Return to DecrypTT0r</a></div>
+  </main>
+</body>
+</html>
