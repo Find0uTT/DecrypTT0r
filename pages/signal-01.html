@@ -105,6 +105,8 @@
     <section class="chapter" id="end" aria-labelledby="end-title" hidden>
       <h2 id="end-title" tabindex="-1">Gate open / 001 complete</h2>
       <p>You caught the signal. The next one might not be on a screen.</p>
+      <p>A new shelf is open. Type <code>0library</code> at the terminal to return to it in this browser.</p>
+      <p><a href="archive.html#signal-01" data-gate-transition>Open the Archive</a></p>
       <p><small>End of Field File 001.</small></p>
     </section>
     <noscript><p>Turn on JavaScript to play this field file.</p></noscript>
@@ -121,6 +123,10 @@
           const ok = answers.includes(normalize(input.value));
           byId(status).textContent = ok ? success : retry;
           if (!ok) return;
+          if (unlock === 'end') {
+            try { localStorage.setItem('find0utt.signal-01', 'complete'); } catch {}
+            try { sessionStorage.setItem('find0utt.signal-01', 'complete'); } catch {}
+          }
           byId(unlock).hidden = false;
           for (const control of byId(form).elements) control.disabled = true;
           byId(heading).focus();

@@ -244,6 +244,11 @@
       else navigate();
     };
 
+    function archiveUnlocked() {
+      try { if (localStorage.getItem('find0utt.signal-01') === 'complete') return true; } catch {}
+      try { return sessionStorage.getItem('find0utt.signal-01') === 'complete'; } catch { return false; }
+    }
+
     function goToFile() {
       const entry = input.value.trim();
       const code = entry.toUpperCase();
@@ -255,7 +260,18 @@
         openPage('pages/signal-01.html');
         return;
       }
-      if (command === 'follow the code' || publicCommands.has('0' + command)) {
+      if (command === '0library') {
+        if (archiveUnlocked()) {
+          openPage('pages/archive.html');
+        } else {
+          output.hidden = false;
+          printCommand('Archive locked. Complete Signal 01 to find the shelf.');
+          output.scrollTop = output.scrollHeight;
+          input.focus();
+        }
+        return;
+      }
+      if (command === 'follow the code' || command === 'library' || publicCommands.has('0' + command)) {
         output.hidden = false;
         printCommand('Commands start with 0. Try 0' + command + '.');
         output.scrollTop = output.scrollHeight;
