@@ -7,7 +7,42 @@
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
   const dock=el('aside','fu-terminal'+(isHome?' fu-terminal-home':''));dock.id='fu-site-terminal';dock.setAttribute('aria-label','DecrypTT0r site navigation');
   const toggle=el('button','fu-terminal-bubble');toggle.type='button';toggle.setAttribute('aria-controls','fu-terminal-panel');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open site terminal');toggle.title='Open site terminal';
-  const glyph=el('span','fu-terminal-glyph','>_');glyph.setAttribute('aria-hidden','true');toggle.append(glyph);
+  // The yellow oval rim and green vortex are drawn separately so only the interior swirls.
+  const svgNS='http://www.w3.org/2000/svg';
+  function shape(tag,attrs={}){
+    const n=document.createElementNS(svgNS,tag);
+    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,String(value));
+    return n;
+  }
+  const glyph=shape('svg',{viewBox:'0 0 64 68',class:'fu-portal-icon','aria-hidden':'true',focusable:'false'});
+  const defs=shape('defs'),mask=shape('clipPath',{id:'fu-portal-window'});
+  mask.append(shape('ellipse',{cx:30,cy:34,rx:10.15,ry:20}));defs.append(mask);
+  glyph.append(defs,
+    shape('ellipse',{cx:36,cy:34,rx:17.8,ry:28.2,fill:'#d4b91f',stroke:'#11160c','stroke-width':2.4}),
+    shape('ellipse',{cx:30,cy:34,rx:17.8,ry:28.2,fill:'#ffed24',stroke:'#11160c','stroke-width':2.2}),
+    shape('ellipse',{cx:30,cy:34,rx:12.4,ry:22.5,fill:'#121b0e'}),
+    shape('ellipse',{cx:30,cy:34,rx:10.15,ry:20,fill:'#4a9951'}));
+  const windowLayer=shape('g',{'clip-path':'url(#fu-portal-window)'});
+  const camera=shape('g',{transform:'translate(30 34) scale(.52 1)'});
+  const swirl=shape('g',{class:'fu-portal-swirl'});
+  // The invisible-size boundary of this disc keeps the rotation centered.
+  swirl.append(shape('circle',{r:20.3,fill:'#47873e'}));
+  function spiral(phase){
+    let line='';
+    for(let i=0;i<=82;i++){
+      const t=i/82, a=phase+Math.PI*4.6*t, r=1.2+18.7*t;
+      line+=(i?' L':'M')+(Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);
+    }
+    return line;
+  }
+  for(const [phase,color,width] of [[0,'#ffdf39',3.2],[Math.PI,'#c8d64a',2.4],[Math.PI*.55,'#72b64a',1.6]]){
+    swirl.append(shape('path',{d:spiral(phase),fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  }
+  for(const [x,y,r] of [[-13,-11,1.2],[10,-9,1.45],[15,7,1.1],[-10,11,1.3],[-4,-14,.9],[5,13,.9]]){
+    swirl.append(shape('circle',{cx:x,cy:y,r,fill:'#e0ed60'}));
+  }
+  camera.append(swirl);windowLayer.append(camera);glyph.append(windowLayer);
+  toggle.append(glyph);
   const panel=el('div','fu-terminal-panel');panel.hidden=true;panel.id='fu-terminal-panel';
   const top=el('div','fu-terminal-head');const title=el('strong','','DecrypTT0r');
   const close=el('button','fu-terminal-close','Close');close.type='button';top.append(title,close);
