@@ -395,25 +395,67 @@
       const glyphs = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノ';
       const step = 17;
       let width = 0, height = 0, lanes = [], last = null, raf = null, paused = motion.matches;
+      const heartbeatCycle = 1.42;
+      let heartbeatClock = 0;
       const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
       const rainBrand = '#Find0uTT';
       const rainBlueMessage = 'I LOVE YOU MINI';
+      const miniHeart = '♥';
       const rainWords = [rainBrand, 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', '0FOLLOW THE CODE', rainBlueMessage];
       function stream(x, initial, featured = false) {
         const word = featured ? rainWords[0] :
           Math.random() < 0.075 ? rainWords[Math.floor(Math.random() * rainWords.length)] : null;
-        const count = word ? word.length : 6 + Math.floor(Math.random() * 12);
+        const text = word === rainBlueMessage ? word + miniHeart : word;
+        const count = text ? text.length : 6 + Math.floor(Math.random() * 12);
         return {
           x, y: featured ? Math.min(height - step, Math.max(count * step, height * 0.44)) :
             initial ? Math.random() * (height + count * step) - count * step : -Math.random() * height * 0.45,
           speed: word ? 53 + Math.random() * 34 : 42 + Math.random() * 125,
-          word, count, chars: word ? Array.from(word).reverse() : Array.from({length: count}, glyph),
+          word, count, chars: text ? Array.from(text).reverse() : Array.from({length: count}, glyph),
           row: -1
         };
       }
 
+      function softBeat(phase, delay, span) {
+        const t = (phase - delay) / span;
+        return t > 0 && t < 1 ? Math.sin(Math.PI * t) ** 2 : 0;
+      }
+
+      function drawMiniHeart(x, y, scale) {
+        const cx = x + 4.5, cy = y + 8;
+        const px = offset => cx + offset * scale;
+        const py = offset => cy + offset * scale;
+        ctx.beginPath();
+        ctx.moveTo(px(0), py(5.5));
+        ctx.bezierCurveTo(px(-2.8), py(3.6), px(-6), py(.7), px(-6), py(-2));
+        ctx.bezierCurveTo(px(-6), py(-5.4), px(-2.2), py(-6.4), px(0), py(-3.3));
+        ctx.bezierCurveTo(px(2.2), py(-6.4), px(6), py(-5.4), px(6), py(-2));
+        ctx.bezierCurveTo(px(6), py(.7), px(2.8), py(3.6), px(0), py(5.5));
+        ctx.fill();
+      }
+
+      function drawMiniMessage(stream, row, beat) {
+        const scale = 1 + .12 * beat;
+        ctx.save();
+        ctx.fillStyle = 'rgb(' + Math.round(121 + 26 * beat) + ',' + Math.round(189 + 16 * beat) + ',255)';
+        ctx.shadowColor = 'rgba(70,146,255,.82)';
+        ctx.shadowBlur = 4.5 + 5 * beat;
+        ctx.font = (15 * scale) + 'px monospace';
+        for (let j = stream.count - 1; j >= 0; j--) {
+          const y = (row - j) * step;
+          if (y < 0 || y > height) continue;
+          const ch = stream.chars[j];
+          if (ch === miniHeart) drawMiniHeart(stream.x, y, scale);
+          else if (ch !== ' ') ctx.fillText(ch, stream.x - 4.5 * (scale - 1), y - 7.5 * (scale - 1));
+        }
+        ctx.restore();
+      }
+
       function paint(dt) {
+        const still = paused || motion.matches;
+        if (!still) heartbeatClock = (heartbeatClock + dt) % heartbeatCycle;
+        const heartbeat = still ? 0 : softBeat(heartbeatClock, .08, .29) + .58 * softBeat(heartbeatClock, .4, .26);
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < lanes.length; i++) {
           let s = lanes[i];
@@ -427,13 +469,17 @@
               s.chars.pop();
             }
           }
+          if (s.word === rainBlueMessage) {
+            drawMiniMessage(s, row, heartbeat);
+            continue;
+          }
           for (let j = s.count - 1; j >= 0; j--) {
             const y = (row - j) * step;
             if (y < 0 || y > height) continue;
             const ch = s.chars[j];
             const branded = s.word === rainBrand;
             ctx.fillStyle = branded ? (ch === '0' ? '#ffed24' : ch === 'T' ? '#ff3131' : '#4a9951') :
-              s.word === rainBlueMessage ? '#79bdff' : s.word ? 'rgba(107, 238, 145, 0.93)' :
+              s.word ? 'rgba(107, 238, 145, 0.93)' :
               j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
             if (branded && ch === 'T') {
               ctx.save();
@@ -480,7 +526,11 @@
       toggle.addEventListener('click', () => { paused = !paused; sync(); });
       window.addEventListener('resize', resize, {passive:true});
       document.addEventListener('visibilitychange', sync);
-      const preferenceChanged = event => { paused = event.matches; sync(); };
+      const preferenceChanged = event => {
+        paused = event.matches;
+        sync();
+        if (event.matches) paint(0);
+      };
       if (motion.addEventListener) motion.addEventListener('change', preferenceChanged);
       else if (motion.addListener) motion.addListener(preferenceChanged);
       resize();
