@@ -215,12 +215,16 @@
       let width = 0, height = 0, lanes = [], last = null, raf = null, paused = motion.matches;
       const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
-      function stream(x, initial) {
-        const count = 6 + Math.floor(Math.random() * 12);
+      const rainWords = ['Find0uTT', 'I.Y.K.Y.K', 'IF YOU DONT', 'DecrypTT0r', 'FOLLOW THE CODE'];
+      function stream(x, initial, featured = false) {
+        const word = featured ? rainWords[0] :
+          Math.random() < 0.075 ? rainWords[Math.floor(Math.random() * rainWords.length)] : null;
+        const count = word ? word.length : 6 + Math.floor(Math.random() * 12);
         return {
-          x, y: initial ? Math.random() * (height + count * step) - count * step : -Math.random() * height * 0.45,
-          speed: 42 + Math.random() * 125,
-          count, chars: Array.from({length: count}, glyph),
+          x, y: featured ? Math.min(height - step, Math.max(count * step, height * 0.44)) :
+            initial ? Math.random() * (height + count * step) - count * step : -Math.random() * height * 0.45,
+          speed: word ? 53 + Math.random() * 34 : 42 + Math.random() * 125,
+          word, count, chars: word ? Array.from(word).reverse() : Array.from({length: count}, glyph),
           row: -1
         };
       }
@@ -234,13 +238,16 @@
           const row = Math.floor(s.y / step);
           if (row !== s.row) {
             s.row = row;
-            s.chars.unshift(glyph());
-            s.chars.pop();
+            if (!s.word) {
+              s.chars.unshift(glyph());
+              s.chars.pop();
+            }
           }
           for (let j = s.count - 1; j >= 0; j--) {
             const y = (row - j) * step;
             if (y < 0 || y > height) continue;
-            ctx.fillStyle = j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
+            ctx.fillStyle = s.word ? 'rgba(107, 238, 145, 0.93)' :
+              j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
             ctx.fillText(s.chars[j], s.x, y);
           }
         }
@@ -254,7 +261,8 @@
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.font = '15px monospace';
         ctx.textBaseline = 'top';
-        lanes = Array.from({length: Math.ceil(width / step)}, (_, i) => stream(i * step, true));
+        const featuredLane = Math.floor(width * 0.78 / step);
+        lanes = Array.from({length: Math.ceil(width / step)}, (_, i) => stream(i * step, true, i === featuredLane));
         paint(0);
       }
 
