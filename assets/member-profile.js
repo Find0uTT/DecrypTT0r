@@ -56,9 +56,33 @@
    select.value=p.player_tag||'member';
    txt('profile-tag-help',p.finding_unlocked?'Choose which tag other signed-in players see.':'Earn First Vault Unlock by saving a shirt concept to unlock the Finding0uTT tag.');
  }
+ const locationChoices=new Set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(' '));
+ let displayRegions;
+ try{displayRegions=new Intl.DisplayNames(['en'],{type:'region'});}catch{}
+ function locationLabel(code){
+   if(code==='torii')return 'On the other side of the Torii';
+   if(!locationChoices.has(code))return '';
+   return displayRegions?.of(code)||code;
+ }
+ function setLocationChoice(code){
+   const menu=g('profile-location');
+   if(!menu.dataset.hasRegions){
+     const regions=[...locationChoices].sort((a,b)=>locationLabel(a).localeCompare(locationLabel(b),'en'));
+     for(const key of regions){
+       const option=document.createElement('option');option.value=key;option.textContent=locationLabel(key);menu.append(option);
+     }
+     menu.dataset.hasRegions='true';
+   }
+   menu.value=code==='hidden'||locationChoices.has(code)?code:'torii';
+ }
+ function showLocation(code){
+   const label=locationLabel(code);
+   txt('player-location-line',label?'Location: '+label:'');
+   hide('player-location-line',!label);
+ }
  function draw(p){
 
-   player=p;updateTrail(p);displayTag(p);
+   player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
@@ -67,7 +91,7 @@
  }
  function guest(){txt('profile-status','Sign in to view player profiles.');hide('signin-profile',false);}
  async function render(){
-   const rev=++turn; player=null;updateTrail(null);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
+   const rev=++turn; player=null;updateTrail(null);showLocation(null);txt('player-since-tag','');txt('player-joined','');hide('player-joined-line',true);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
    for(const k of ['profile-handle','profile-bio-view','connections'])txt(k,'');
    hide('visible-top-eight',true);g('visible-top-eight').replaceChildren();
    if(!window.FindPlayer?.stored()){guest();return;}
@@ -76,7 +100,7 @@
      api=await window.FindPlayer.get();const s=await api.auth.getSession(); if(rev!==turn)return;
      if(s.error||!s.data?.session){guest();return;}
      const t=target();if(!t){txt('profile-status','Enter a full player handle in the terminal.');return;}
-     const {data,error}=await api.rpc('find0utt_player_card_with_tag',{p_username:t.username||null,p_key:t.key||null});
+     const {data,error}=await api.rpc('find0utt_player_card_with_location',{p_username:t.username||null,p_key:t.key||null});
      if(rev!==turn)return;
      if(error?.code==='42501'||error?.code==='PGRST301'){guest();return;}
      if(error){txt('profile-status',error.code==='P0001'?'Too many profile lookups. Try again in a minute.':'Couldn’t open this profile. Try reloading.');return;}
@@ -87,18 +111,18 @@
  }
  bind('signin-profile','click',()=>{try{const d=target()||{username:'',key:''};sessionStorage.setItem('find0utt.profile-return.v1',JSON.stringify({...d,at:Date.now()}));}catch{}});
  bind('edit-profile','click',()=>{if(!player?.mine||busy)return;if(!g('profile-form').hidden){style(player.background,player.theme);edit(false);return;}
-   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);txt('edit-status','');edit(true);
+   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);setLocationChoice(player.profile_location);txt('edit-status','');edit(true);
  });
  const showPreview=()=>{const bg=clean(g('profile-bg').value);if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');return;}style(bg,g('profile-theme').value);txt('edit-status','Preview shown. Save to keep it.');};
  bind('preview-bg','click',showPreview);bind('profile-theme','change',showPreview);
  bind('cancel-profile','click',()=>{if(player&&!busy){style(player.background,player.theme);edit(false);g('edit-profile').focus();}});
  bind('profile-form','submit',async ev=>{
-   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value;
+   ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value,selectedLocation=g('profile-location').value;
    if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');g('profile-bg').focus();return;}
    busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
-   try{const r=await api.rpc('find0utt_save_player_profile_with_tag',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag});if(rev!==turn)return;
+   try{const r=await api.rpc('find0utt_save_player_profile_with_location',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation});if(rev!==turn)return;
      if(r.error||r.data!==true){txt('edit-status',r.error?.message==='PLAYER_TAG_LOCKED'?'That tag hasn’t unlocked yet. Choose an available tag.':'Couldn’t save. Try again.');return;}
-     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag});txt('profile-status','Profile saved.');g('edit-profile').focus();
+     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation});txt('profile-status','Profile saved.');g('edit-profile').focus();
    }catch{if(rev===turn)txt('edit-status','Couldn’t save. Try again.');}
    finally{busy=false;g('save-profile').disabled=false;if(player)relationship();}
  });
