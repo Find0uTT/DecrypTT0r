@@ -200,7 +200,7 @@
     const publicCommands = new Set(['0helpme', '0ls', '0pwd', '0whoami', '0history', '0clear', '0socials']);
     const commandHistory = [];
     const currentPlayer = () => document.getElementById('terminal-player')?.textContent || 'guest';
-    let historyCursor = 0, commandDraft = '';
+    let historyCursor = 0, commandDraft = '', logoutPending = false;
 
     function printCommand(text, isPrompt = false) {
       const row = document.createElement('pre');
@@ -210,11 +210,15 @@
       while (output.childElementCount > 16) output.firstElementChild.remove();
     }
 
-    function runPublicCommand(command) {
+    function rememberCommand(command) {
       if (commandHistory.at(-1) !== command) commandHistory.push(command);
       if (commandHistory.length > 24) commandHistory.shift();
       historyCursor = commandHistory.length;
       commandDraft = '';
+    }
+
+    function runPublicCommand(command) {
+      rememberCommand(command);
       input.value = '';
       if (command === '0clear') {
         output.replaceChildren();
@@ -260,6 +264,40 @@
     }
 
 
+    async function runLogoutCommand() {
+      if (logoutPending) return;
+      logoutPending = true;
+      const brandedCommand = '0logouTT';
+      const previousPlayer = currentPlayer();
+      rememberCommand(brandedCommand);
+      input.value = '';
+      input.focus();
+      output.hidden = false;
+      printCommand(previousPlayer + '@find0utt:~$ ' + brandedCommand, true);
+      output.scrollTop = output.scrollHeight;
+      try {
+        const state = await window.FindPlayerTerminal?.signOut();
+        if (state === 'signed-out' || (state === 'guest' && previousPlayer !== 'guest')) {
+          output.replaceChildren();
+          commandHistory.length = 0;
+          rememberCommand(brandedCommand);
+          input.value = '';
+          printCommand('guest@find0utt:~$ ' + brandedCommand, true);
+        }
+        output.hidden = false;
+        if (state === 'signed-out') printCommand('Signed out on this browser.');
+        else if (state === 'guest') printCommand('You’re already signed out.');
+        else printCommand('Couldn’t sign out. Try again.');
+        output.scrollTop = output.scrollHeight;
+      } catch {
+        output.hidden = false;
+        printCommand('Couldn’t sign out. Try again.');
+        output.scrollTop = output.scrollHeight;
+      } finally {
+        logoutPending = false;
+      }
+    }
+
     const openPage = target => {
       const navigate = () => window.location.assign(target);
       if (window.playGateTransition) window.playGateTransition(navigate);
@@ -287,6 +325,7 @@
       window.FindEntryFeedback?.clear(input);
       const entered = entry.toLowerCase().replace(/\s+/g, ' ');
       const command = entered === '0help' ? '0helpme' : entered;
+      if (command === '0logoutt') { void runLogoutCommand(); return; }
       if (publicCommands.has(command)) { runPublicCommand(command); return; }
 
       if (command === '0follow the code') {
@@ -537,6 +576,6 @@
       sync();
     })();
   </script>
-<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=username-1"></script>
+<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=logout-1"></script>
 </body>
 </html>

@@ -4,6 +4,22 @@
   const valid=/^[a-z][a-z0-9_]{2,19}$/;
   let api,pending,revision=0;
   const show=text=>{player.textContent=text;};
+  const showGuest=()=>{++revision;show('guest');};
+  async function signOut(){
+    try {
+      if(!api&&!window.FindPlayer.stored()){showGuest();return 'guest';}
+      const client=api||await window.FindPlayer.get();
+      const {data,error}=await client.auth.getSession();
+      if(error)return 'failed';
+      if(!data?.session){showGuest();return 'guest';}
+      const result=await client.auth.signOut({scope:'local'});
+      if(result.error)return 'failed';
+      showGuest();
+      try{sessionStorage.removeItem('find0utt.pending-claim.v1');}catch{}
+      return 'signed-out';
+    }catch{return 'failed';}
+  }
+  window.FindPlayerTerminal={signOut};
   async function update(){
     const turn=++revision;
     let verified=false;
@@ -21,12 +37,12 @@
     }
   }
   function start(){
-    if(!window.FindPlayer.stored()){++revision;show('guest');return;}
+    if(!window.FindPlayer.stored()){showGuest();return;}
     if(api){void update();return;}
     if(!pending)pending=window.FindPlayer.get().then(client=>{
       api=client;
       api.auth.onAuthStateChange(event=>{
-        if(event==='SIGNED_OUT'){++revision;show('guest');}
+        if(event==='SIGNED_OUT')showGuest();
         else if(event==='SIGNED_IN'||event==='USER_UPDATED')setTimeout(()=>void update(),0);
       });
       void update();
