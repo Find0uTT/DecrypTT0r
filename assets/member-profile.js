@@ -88,7 +88,7 @@
  function birthdayText(m,d){
    if(!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1||d>monthDays[m-1])return '';
    const sign=zodiacStarts[d>=zodiacStarts[m-1][0]?m-1:(m+10)%12][1];
-   return 'Born under the stars of '+sign+' · '+birthMonths[m-1]+' '+d;
+   return 'Born under the stars of '+sign+' on the day of '+birthMonths[m-1]+' '+d;
  }
  function showBirthday(m,d){
    const line=birthdayText(m,d);
