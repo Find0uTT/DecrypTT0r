@@ -111,3 +111,19 @@ body:has(#profile-screen .player-file.is-founder:not([hidden])){background:#000}
   color:var(--founder-text)!important;
   text-shadow:0 1px 2px #000,0 0 .35em #75ff6b57;
 }
+
+/* Animate only the zero in the founder's About loading word. */
+.player-file.is-founder #profile-bio-view .founder-bio-portal{
+  position:relative;display:inline-block;width:.78em;height:1em;
+  vertical-align:-.12em;text-align:center;isolation:isolate;
+  color:transparent!important;text-shadow:none!important;user-select:text;
+}
+.player-file.is-founder #profile-bio-view .founder-bio-portal::after{
+  content:"";position:absolute;inset:-.12em -.025em;
+  background:url("./founder-bio-portal.svg") center / contain no-repeat;
+  pointer-events:none;
+}
+@media(forced-colors:active){
+  .player-file.is-founder #profile-bio-view .founder-bio-portal{color:CanvasText!important;}
+  .player-file.is-founder #profile-bio-view .founder-bio-portal::after{content:none;}
+}

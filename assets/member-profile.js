@@ -154,12 +154,29 @@
  motionPreference.addEventListener?.('change',e=>{
    if(e.matches&&player?.founder_profile){motionEpoch++;motionRequested=false;g('founder-background-video').pause();txt('founder-motion-toggle','Play background');}
  });
+ function drawBio(p){
+   const node=g('profile-bio-view'),bio=p.bio||'No bio yet.';
+   node.textContent=bio;
+   if(p.founder_profile!==true||!(/\bL0ADING\b/.test(bio)))return;
+   const fragment=document.createDocumentFragment();
+   let start=0;
+   for(const hit of bio.matchAll(/\bL0ADING\b/g)){
+     const zero=hit.index+1;
+     const mark=document.createElement('span');
+     mark.className='founder-bio-portal fu-zero-glow';
+     mark.textContent='0';
+     fragment.append(bio.slice(start,zero),mark);
+     start=zero+1;
+   }
+   fragment.append(bio.slice(start));
+   node.replaceChildren(fragment);
+ }
  function draw(p){
 
    player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location,p.profile_city);showBirthday(p.birth_month,p.birth_day,p.birth_part);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
-   txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
+   txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());drawBio(p);
    for(const k of ['edit-profile','show-friends','show-top-eight','manage-profile','my-achievements'])hide(k,!p.mine);
    hide('follow-player',p.mine);style(p.background,p.theme);relationship();tab('about');paintVisible();hide('profile-card',false);updateFounderMotion(p);
  }
