@@ -127,3 +127,6 @@ body:has(#profile-screen .player-file.is-founder:not([hidden])){background:#000}
   .player-file.is-founder #profile-bio-view .founder-bio-portal{color:CanvasText!important;}
   .player-file.is-founder #profile-bio-view .founder-bio-portal::after{content:none;}
 }
+
+/* Let the label wrap ahead of “since”, never between “since” and π. */
+.player-file.is-founder .player-since-tag .founder-since-pi{display:inline-block;white-space:nowrap;overflow-wrap:normal}

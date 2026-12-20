@@ -43,6 +43,13 @@
  function displayTag(p){
    const when=p.founder_profile===true?'3.14159265358':joinLabel(p.joined_date);
    const tag=p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb')?'Finding0uTT':'Started seeking';
+   if(p.founder_profile===true){
+     const tail=document.createElement('span');
+     tail.className='founder-since-pi';
+     tail.textContent='since '+when;
+     g('player-since-tag').replaceChildren(tag+' ',tail);
+     return;
+   }
    txt('player-since-tag',tag+(when?' since '+when:''));
  }
  function tagEditor(p){
