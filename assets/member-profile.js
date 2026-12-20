@@ -41,12 +41,12 @@
    return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'}).format(d):'';
  }
  function displayTag(p){
-   const when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date);
+   const when=p.founder_profile===true?'3.14159265358':joinLabel(p.joined_date);
    const tag=p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb')?'Finding0uTT':'Started seeking';
    txt('player-since-tag',tag+(when?' since '+when:''));
  }
  function tagEditor(p){
-   const select=g('profile-tag'),when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),member=select.querySelector('[value="member"]');
+   const select=g('profile-tag'),when=p.founder_profile===true?'3.14159265358':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),member=select.querySelector('[value="member"]');
    const canChoose=p.finding_unlocked===true;
    const count=Math.min(8,Math.max(0,Number(p.finding_code_count)||0));
    member.textContent=when?'Started seeking since '+when:'Started seeking since';
