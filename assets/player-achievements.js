@@ -40,7 +40,7 @@
   const signedIn=by('player-content'), signedOut=by('sign-in-action'), status=by('page-status');
   const milestone=by('vault-status'), shareButton=by('share-open'), share=by('achievement-share');
   const draft=by('achievement-draft'), shareStatus=by('share-status');
-  const shareText='I earned First Vault Unlock by saving my shirt concept in The Personality Project. #Find0uTT';
+  const shareText='I earned First Vault Unlock by saving my shirt concept in The Pers0nality ProjecTT. #Find0uTT';
   const gameURL='https://find0utt.com/pages/personality.html';
   let api,verified=false,revision=0,subscribed=false,loadingLinks=0,earned=false,owner=null;
 
@@ -229,7 +229,7 @@
       ctx.fillStyle='#e4f6e8';ctx.font='bold 67px monospace';
       ctx.fillText('First Vault Unlock',540,750);
       ctx.fillStyle='#b1c9b8';ctx.font='34px monospace';
-      ctx.fillText('The Personality Project',540,820);
+      ctx.fillText('The Pers0nality ProjecTT',540,820);
       ctx.font='bold 72px Arial, Helvetica, sans-serif';ctx.textAlign='left';
       const marks=[['#Find','#4a9951'],['0','#ffed24'],['u','#4a9951'],['TT','#ff3131']];
       let x=(1080-marks.reduce((width,[word])=>width+ctx.measureText(word).width,0))/2;

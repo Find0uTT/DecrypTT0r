@@ -34,7 +34,7 @@
  function done(id){phase='result';result=id;buttons.hidden=true;share.hidden=false;show();}
  function shareCopy(){
   const type=profiles[result][0];
-  return 'I unlocked '+type+' in The Personality Project. What’s your type? #Find0uTT';
+  return 'I unlocked '+type+' in The Pers0nality ProjecTT. What’s your type? #Find0uTT';
  }
  function openShare(){
   if(result===null){sh.print('Finish the scan to share a result.','error');return;}
@@ -49,7 +49,7 @@
  share.addEventListener('click',()=>sh.run('0share'));
  document.getElementById('share-phone').addEventListener('click',async()=>{
   if(result===null||typeof navigator.share!=='function')return;
-  try{await navigator.share({title:'The Personality Project',text:shareCopy(),url:scanURL});}
+  try{await navigator.share({title:'The Pers0nality ProjecTT',text:shareCopy(),url:scanURL});}
   catch(e){if(e?.name!=='AbortError')sh.print('Sharing is unavailable here. Copy the draft instead.','error');}
  });
  document.getElementById('share-copy-button').addEventListener('click',async()=>{

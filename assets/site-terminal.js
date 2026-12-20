@@ -56,11 +56,11 @@
   const routes=Object.freeze({
     '0home':'','0account':'pages/account.html','0profile':'pages/profile.html',
     '0achievements':'pages/achievements.html','0vault':'pages/account.html',
-    '0scan':'pages/personality.html','0follow the code':'pages/signal-01.html'
+    '0tpp':'pages/personality.html','0scan':'pages/personality.html','0follow the code':'pages/signal-01.html'
   });
   const helpItems=[
     ['0home','Main terminal'],['0profile','Your profile'],['0account','Sign in or manage account'],
-    ['0achievements','Achievements and socials'],['0vault','Private Vault'],['0scan','Personality Scan'],
+    ['0achievements','Achievements and socials'],['0vault','Private Vault'],['0TPP','The Pers0nality ProjecTT'],
     ['0follow the code','Signal 01'],['0library','Archive'],['0socials','Brand socials'],
     ['#Username','A player profile or sign-in']
   ];

@@ -190,7 +190,7 @@
     else{
       msg('Signed in. This Vault is private to your account.');
       for(const row of data||[]){if(!allowed.test(row.shirt_type))continue;const li=document.createElement('li');li.textContent=title(row.shirt_type);el('vault-items').append(li);}
-      if(!el('vault-items').childElementCount){const li=document.createElement('li');li.textContent='Nothing saved yet. Take the Personality Project Scan to unlock a shirt.';el('vault-items').append(li);}
+      if(!el('vault-items').childElementCount){const li=document.createElement('li');li.textContent='Nothing saved yet. Take the Pers0nality ProjecTT Scan to unlock a shirt.';el('vault-items').append(li);}
     }
     const shirt=pending();claim.hidden=!shirt;if(shirt)claim.textContent='Save '+title(shirt)+' to my Vault';
   }
