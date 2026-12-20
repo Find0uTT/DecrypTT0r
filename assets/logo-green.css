@@ -28,3 +28,18 @@
 @media(forced-colors:active){
   .player-file:not(.is-founder) :where(.player-id,.classic-contact,.player-panel,.profile-tabs,.profile-editor) *{text-shadow:none}
 }
+
+/* Share the terminal’s caret animation wherever a visitor types. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  :where(
+    input:not([type]),input:is([type="text"],[type="search"],[type="email"],[type="url"],[type="tel"],[type="password"],[type="number"]),
+    textarea,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]
+  ):focus:not([readonly]):not(:disabled){
+    animation:terminal-caret-colors 3s steps(1,end) infinite;
+  }
+  @keyframes terminal-caret-colors {
+      0%, 100% { caret-color: #ff5252; }
+      33.333% { caret-color: #62f57c; }
+      66.667% { caret-color: #ffe45c; }
+    }
+}
