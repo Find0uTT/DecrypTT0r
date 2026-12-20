@@ -7,7 +7,7 @@
     if(window.FindHandleLook)window.FindHandleLook.render(player,text,look);
     else player.textContent=text;
   };
-  const showGuest=()=>{++revision;show('unknown user');};
+  const showGuest=()=>{++revision;show('UnknownUser');};
   async function signOut(){
     try {
       if(!api&&!window.FindPlayer.stored()){showGuest();return 'guest';}
@@ -46,14 +46,14 @@
     try{
       const {data,error}=await api.auth.getUser();
       if(turn!==revision)return;
-      if(error||!data?.user?.id){show('unknown user');return;}
+      if(error||!data?.user?.id){show('UnknownUser');return;}
       verified=true;
       show('player');
       const result=await api.rpc('find0utt_terminal_identity');
       if(turn!==revision)return;
       if(!result.error&&valid.test(result.data?.username||''))show('#'+result.data.username,result.data.founder===true?'founder-crown':'');
     }catch{
-      if(turn===revision&&!verified)show('unknown user');
+      if(turn===revision&&!verified)show('UnknownUser');
     }
   }
   function start(){

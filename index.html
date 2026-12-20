@@ -179,7 +179,7 @@
     <p class="terminal-tagline"><span class="tagline-initials">I.Y.K.Y.K</span> <span class="tagline-rest">IF YOU DONT</span></p>
     <div class="command-output" id="commandOutput" role="log" aria-label="Terminal output" tabindex="0" hidden></div>
     <div class="command-shell">
-      <label class="command-prompt" for="codeInput"><span id="terminal-player">unknown user</span>@Find0uTT:~<b>$</b></label>
+      <label class="command-prompt" for="codeInput"><span id="terminal-player">UnknownUser</span>@Find0uTT:~<b>$</b></label>
       <input id="codeInput" class="pulse-input" type="text" placeholder="Enter a code or type 0helpme" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command or reveal code">
     </div>
     <button class="pulse-button" type="button" onclick="goToFile(true)" aria-label="#Find0uTT"><span class="wordmark-green">#Find</span><span class="wordmark-zero">0</span><span class="wordmark-green">u</span><span class="wordmark-tt">TT</span></button>
@@ -192,7 +192,7 @@
     const output = document.getElementById('commandOutput');
     const publicCommands = new Set(['0home', '0helpme', '0ls', '0pwd', '0whoami', '0history', '0clear', '0socials']);
     const commandHistory = [];
-    const currentPlayer = () => document.getElementById('terminal-player')?.textContent || 'unknown user';
+    const currentPlayer = () => document.getElementById('terminal-player')?.textContent || 'UnknownUser';
     let historyCursor = 0, commandDraft = '', logoutPending = false;
 
     function printCommand(text, isPrompt = false) {
@@ -270,12 +270,12 @@
       output.scrollTop = output.scrollHeight;
       try {
         const state = await window.FindPlayerTerminal?.signOut();
-        if (state === 'signed-out' || (state === 'guest' && previousPlayer !== 'unknown user')) {
+        if (state === 'signed-out' || (state === 'guest' && previousPlayer !== 'UnknownUser')) {
           output.replaceChildren();
           commandHistory.length = 0;
           rememberCommand(brandedCommand);
           input.value = '';
-          printCommand('unknown user@Find0uTT:~$ ' + brandedCommand, true);
+          printCommand('UnknownUser@Find0uTT:~$ ' + brandedCommand, true);
         }
         output.hidden = false;
         if (state === 'signed-out') printCommand('Signed out on this browser.');
@@ -646,6 +646,6 @@
     })();
   </script>
 <link rel="stylesheet" href="assets/special-handles.css?v=3"><script defer src="assets/special-handles.js?v=3"></script>
-<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=unknown-user-2"></script>
+<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=unknown-user-label-1"></script>
 </body>
 </html>
