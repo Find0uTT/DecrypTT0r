@@ -53,8 +53,8 @@
 
 /* Founder-only video and translucent classic panels. */
 .player-file.is-founder{position:relative;isolation:isolate;color-scheme:dark;--classic-ink:#f5f6ef;--classic-link:#bde7ff;--classic-rule:#b4b6a15c;--classic-paper:#0a1218b8;--classic-soft:#121c27cc;--classic-strip:#102637b5;--classic-blue:#172e4cda;background:#070a0d;color:var(--classic-ink);border-color:#7d704d}
-.player-file.is-founder .founder-motion{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#040506}
-.player-file.is-founder .founder-motion video{display:block;width:min(94%,680px);height:min(560px,max(180px,calc(100vh - 104px)));height:min(560px,max(180px,calc(100svh - 104px)));margin:40px auto 0;object-fit:contain;object-position:center top;opacity:.83}
+.player-file.is-founder .founder-motion{position:absolute;inset:0 0 auto;height:min(100%,100vh);height:min(100%,100svh);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;z-index:-1;pointer-events:none;overflow:hidden;background:#040506}
+.player-file.is-founder .founder-motion video{display:block;width:min(94%,680px);height:min(560px,max(180px,calc(100vh - 104px)));height:min(560px,max(180px,calc(100svh - 104px)));max-height:100%;min-height:0;margin:0;object-fit:contain;object-position:center;opacity:.83}
 .player-file.is-founder .founder-motion:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02090a12 10%,#02090a2b 55%,#02090ac9 100%);pointer-events:none}
 .player-file.is-founder .classic-network-bar{background:#1d160ec9}
 .player-file.is-founder .classic-network-sign{background:#060c13a8;border-color:#bb9a57aa;color:#fff3cb}
@@ -67,7 +67,7 @@
 .player-file.is-founder .profile-editor :is(input:not([type=checkbox]),textarea,select){background:#0d1925;color:#eff7ff;border-color:#7899bb}
 .player-file.is-founder .founder-line{background:#332814cb;color:#ffdf88}
 .player-file.is-founder #founder-motion-toggle{margin:0;padding:3px 8px;font-size:11px;min-height:36px}
-@media(max-width:600px){.player-file.is-founder .founder-motion video{width:94%;margin-top:48px}}
+
 
 /* Clear founder-only surfaces. Contrast comes from text shadows and borders, not tinted panels. */
 #profile-screen:has(.player-file.is-founder:not([hidden])){background:transparent!important}
