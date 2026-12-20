@@ -96,3 +96,18 @@ body:has(#profile-screen .player-file.is-founder:not([hidden])){background:#000}
 .player-file.is-founder :is(a,button,input,select,textarea):focus-visible{outline-color:#bde7ff}
 .player-file.is-founder .founder-motion video{opacity:1}
 .player-file.is-founder .founder-motion:after{display:none}
+
+/* Founder typography: keep the black stage, transparent panels, and brand glyph colors. */
+.player-file.is-founder{
+  --founder-text:#8eff73;
+  --classic-ink:var(--founder-text);
+  --classic-link:var(--founder-text);
+  color:var(--founder-text);
+}
+.player-file.is-founder :is(.classic-network-bar,.classic-network-sign,.player-person>div,.player-avatar,.player-id h2,.player-id .player-since-tag,.player-id .player-location,.player-kicker,.player-hint,.top8-rank,.top8-grid small,.top8-grid .founder-slot small,.founder-line,h3,button,.classic-contact a,.connection-list a,.top8-grid a,.profile-tabs button[aria-pressed=true],.profile-editor input:not([type=checkbox]),.profile-editor textarea,.profile-editor select,.profile-editor select option){
+  color:var(--founder-text);
+}
+.player-file.is-founder [data-fu-handle-look="founder-crown"]{
+  color:var(--founder-text)!important;
+  text-shadow:0 1px 2px #000,0 0 .35em #75ff6b57;
+}
