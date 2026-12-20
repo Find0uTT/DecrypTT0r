@@ -20,12 +20,11 @@
  function edit(show){hide('profile-form',!show);g('edit-profile').setAttribute('aria-expanded',String(show));if(show)g('profile-bio').focus();}
  function tab(which){
    for(const [pane,button,choice] of [['player-about','show-about','about'],['player-friends','show-friends','friends'],['player-top-eight','show-top-eight','top']]){
-     hide(pane,which!==choice);g(button).setAttribute('aria-pressed',String(which===choice));
+     if(pane!=='player-about')hide(pane,which!==choice);g(button).setAttribute('aria-pressed',String(which===choice));
    }
  }
  function relationship(){
    let mutual=player.following&&player.follows_you;
-   txt('profile-relationship',player.founder_profile?'FOUNDER':player.mine?'YOUR PROFILE':mutual?'FRIENDS':player.following?'FOLLOWING':player.follows_you?'FOLLOWS YOU':'MEMBER');
    txt('follow-player',mutual?'Friends · Unfollow':player.following?'Following · Unfollow':'Follow player');g('follow-player').disabled=busy;
  }
  function updateTrail(p){
@@ -206,7 +205,7 @@
  });
  const showPreview=()=>{const bg=clean(g('profile-bg').value);if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');return;}style(bg,g('profile-theme').value);txt('edit-status','Preview shown. Save to keep it.');};
  bind('preview-bg','click',showPreview);bind('profile-theme','change',showPreview);
- bind('cancel-profile','click',()=>{if(player&&!busy){style(player.background,player.theme);edit(false);g('edit-profile').focus();}});
+ bind('cancel-profile','click',()=>{if(player&&!busy){style(player.background,player.theme);edit(false);(g('profile-portal-trigger')||g('profile-handle')).focus();}});
  bind('profile-form','submit',async ev=>{
    ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value,selectedLocation=g('profile-location').value;const city=locationChoices.has(selectedLocation)?g('profile-city').value.trim():'';if(!validCity(city)){txt('edit-status','Enter a city name only, without a street address.');g('profile-city').focus();return;}
    if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');g('profile-bg').focus();return;}
@@ -215,7 +214,7 @@
    busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
    try{const r=await api.rpc('find0utt_save_player_profile_with_birth_part',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation,p_city:city||null,p_birth_month:birthMonth,p_birth_day:birthDay,p_birth_part:birthPart});if(rev!==turn)return;
      if(r.error||r.data!==true){txt('edit-status',r.error?.message==='PLAYER_TAG_LOCKED'?'That tag hasn’t unlocked yet. Choose an available tag.':'Couldn’t save. Try again.');return;}
-     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation,profile_city:city,birth_month:birthMonth,birth_day:birthDay,birth_part:birthPart});txt('profile-status','Profile saved.');g('edit-profile').focus();
+     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation,profile_city:city,birth_month:birthMonth,birth_day:birthDay,birth_part:birthPart});txt('profile-status','Profile saved.');(g('profile-portal-trigger')||g('profile-handle')).focus();
    }catch{if(rev===turn)txt('edit-status','Couldn’t save. Try again.');}
    finally{busy=false;g('save-profile').disabled=false;if(player)relationship();}
  });
@@ -228,7 +227,7 @@
    }catch{if(rev===turn)txt('profile-status','Couldn’t update the follow.');}
    finally{busy=false;if(player)relationship();}
  });
- bind('show-about','click',()=>tab('about'));
+ bind('show-about','click',()=>{tab('about');g('player-about').scrollIntoView({block:'nearest'});});
  bind('show-friends','click',async()=>{
    if(!player?.mine)return;const rev=turn;const out=g('connections');tab('friends');out.textContent='Loading connections…';
    try{const r=await api.rpc('find0utt_my_connections');if(rev!==turn)return;if(r.error||!Array.isArray(r.data)){out.textContent='Couldn’t load connections.';return;}out.replaceChildren();

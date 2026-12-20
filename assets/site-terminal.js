@@ -52,7 +52,53 @@
   const status=el('div','fu-terminal-status');status.setAttribute('role','status');
   const help=el('ul','fu-terminal-help');help.hidden=true;
   const links=el('div','fu-terminal-links');
-  panel.append(top,form,status,help,links);dock.append(panel,toggle);document.body.append(dock);
+  const profile=document.getElementById('profile-card'),profileSources=document.getElementById('profile-action-sources');
+  const profileStatus=document.getElementById('profile-status');
+  const profileMenu=el('section','fu-profile-menu');profileMenu.hidden=true;
+  const profileTitle=el('strong','','Profile commands');
+  const profileHelp=el('ul','fu-terminal-help fu-profile-help');
+  profileMenu.append(profileTitle,profileHelp);
+  let reportProfile=false;
+  const profileActions=new Map();
+  const profileRows=[
+    ['0editprofile','edit-profile','Edit profile',true],
+    ['0copyprofile','copy-profile','Copy profile link',false],
+    ['0username','manage-profile','Manage my username',true],
+    ['0achievements','my-achievements','My achievements',true],
+    ['0followplayer','follow-player','Follow player',false]
+  ];
+  if(profile&&profileSources){
+    toggle.id='profile-portal-trigger';
+    for(const [cmd,id,label,closes] of profileRows){
+      const source=document.getElementById(id);
+      if(!source||!profileSources.contains(source))continue;
+      const row=el('li'), key=el('code','',cmd), button=el('button','fu-terminal-mini',label);
+      button.type='button';row.append(key,button);profileHelp.append(row);
+      profileActions.set(cmd,{row,button,source,label,closes});
+      button.addEventListener('click',()=>void command(cmd));
+    }
+    const changes=new MutationObserver(syncProfileMenu);
+    changes.observe(profile,{attributes:true,attributeFilter:['hidden']});
+    changes.observe(profileSources,{attributes:true,attributeFilter:['hidden','disabled','aria-expanded'],subtree:true,childList:true,characterData:true});
+    if(profileStatus)new MutationObserver(()=>{
+      const message=profileStatus.textContent.trim();
+      if(reportProfile&&!panel.hidden&&!profile.hidden&&message)line(message);
+    }).observe(profileStatus,{childList:true,characterData:true,subtree:true});
+  }
+  function syncProfileMenu(){
+    let any=false;
+    for(const a of profileActions.values()){
+      const visible=!profile.hidden&&!a.source.hidden;
+      a.row.hidden=!visible;a.button.disabled=!!a.source.disabled;
+      const label=a.source.textContent.trim()||a.label;
+      if(a.button.textContent!==label)a.button.textContent=label;
+      if(a.source.hasAttribute('aria-expanded'))a.button.setAttribute('aria-expanded',a.source.getAttribute('aria-expanded'));
+      any||=visible;
+    }
+    profileMenu.hidden=!any;
+  }
+  syncProfileMenu();
+  panel.append(top,form,status,profileMenu,help,links);dock.append(panel,toggle);document.body.append(dock);
   const routes=Object.freeze({
     '0home':'','0account':'pages/account.html','0profile':'pages/profile.html',
     '0achievements':'pages/achievements.html','0vault':'pages/account.html',
@@ -70,7 +116,7 @@
   }
   function open(opened){
     panel.hidden=!opened;toggle.setAttribute('aria-expanded',String(opened));toggle.setAttribute('aria-label',opened?'Close site terminal':'Open site terminal');toggle.title=opened?'Close site terminal':'Open site terminal';
-    if(opened)input.focus();else toggle.focus();
+    if(opened){syncProfileMenu();input.focus();}else{reportProfile=false;toggle.focus();}
   }
   toggle.addEventListener('click',()=>open(panel.hidden));close.addEventListener('click',()=>open(false));
   dock.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden){ev.preventDefault();open(false);}});
@@ -101,9 +147,18 @@
     const entry=String(value||'').trim();
     const raw=entry.toLowerCase().replace(/\s+/g,' ');
     const cmd=raw==='0help'?'0helpme':raw;
-    help.hidden=true;line('');
+    help.hidden=true;reportProfile=false;line('');
     if(!entry){line('Enter a site command or type 0helpme.');input.focus();return;}
     if(cmd==='0helpme'){help.hidden=false;return;}
+    const action=profileActions.get(cmd);
+    if(action){
+      if(!profile.hidden&&!action.source.hidden){
+        if(action.source.disabled){line('That profile action is busy. Try again shortly.');return;}
+        if(action.closes)open(false);else reportProfile=true;
+        action.source.click();return;
+      }
+      if(cmd!=='0achievements'){line('That command is not available on this profile.');return;}
+    }
     if(Object.hasOwn(routes,cmd)){jump(routes[cmd]);return;}
     if(cmd==='0library'){if(unlocked())jump('pages/archive.html?view=terminal');else line('Archive locked. Complete Signal 01 first.');return;}
     if(cmd==='0socials'){

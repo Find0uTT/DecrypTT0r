@@ -5,3 +5,8 @@
 .fu-terminal .fu-portal-swirl{transform-box:fill-box;transform-origin:center;animation:fu-portal-spin 3.1s linear infinite}
 @keyframes fu-portal-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fu-terminal .fu-portal-swirl{animation:none}}
+
+.fu-terminal .fu-profile-menu{margin:10px 0 4px;padding:7px 0 0;border-top:1px solid #305739}
+.fu-terminal .fu-profile-help li{align-items:center}
+.fu-terminal .fu-profile-help button{text-align:left;min-height:38px}
+.fu-terminal .fu-profile-help button:disabled{opacity:.6;cursor:wait}
