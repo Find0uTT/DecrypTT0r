@@ -305,6 +305,22 @@
       else navigate();
     };
 
+    let revealRoutePending = false;
+    async function openReveal(code,target){
+      if(revealRoutePending)return;
+      revealRoutePending=true;
+      let timer;
+      try{
+        if(window.FindPlayer?.stored()&&window.FindPlayerTerminal?.recordReveal){
+          await Promise.race([window.FindPlayerTerminal.recordReveal(code),new Promise(done=>{timer=setTimeout(done,2200);})]);
+        }
+      }catch{}finally{
+        clearTimeout(timer);
+        revealRoutePending=false;
+        openPage(target);
+      }
+    }
+
     let playerRoutePending = false;
     async function routePlayerName(username) {
       if (playerRoutePending) return;
@@ -400,7 +416,7 @@
 
       const familyName = /^family\s+(\p{L}[\p{L}\p{M} '\u2019-]{0,39})$/iu.exec(entry);
       if (Object.hasOwn(links, code)) {
-        openPage(links[code]);
+        void openReveal(code,links[code]);
       } else if (familyName) {
         const form = document.createElement('form');
         form.method = 'POST';
@@ -625,6 +641,6 @@
     })();
   </script>
 <link rel="stylesheet" href="assets/special-handles.css?v=3"><script defer src="assets/special-handles.js?v=3"></script>
-<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=founder-crown-1"></script>
+<script defer src="assets/player-client.js"></script><script defer src="assets/player-terminal.js?v=eight-code-tag-1"></script>
 </body>
 </html>

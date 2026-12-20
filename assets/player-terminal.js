@@ -30,7 +30,16 @@
       return data?.session?'member':'guest';
     }catch{return 'unavailable';}
   }
-  window.FindPlayerTerminal={signOut,sessionState};
+  async function recordReveal(code){
+    if(!window.FindPlayer.stored())return;
+    try{
+      const client=api||await window.FindPlayer.get();
+      const {data}=await client.auth.getSession();
+      if(!data?.session)return;
+      await client.rpc('find0utt_record_profile_code',{p_code:code});
+    }catch{}
+  }
+  window.FindPlayerTerminal={signOut,sessionState,recordReveal};
   async function update(){
     const turn=++revision;
     let verified=false;

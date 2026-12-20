@@ -42,19 +42,18 @@
  }
  function displayTag(p){
    const when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date);
-   const line=p.player_tag==='womb'&&p.founder_profile?'Finding0uTT since the womb':(p.player_tag==='finding'?'Finding0uTT':'Member')+(when?' since '+when:'');
-   txt('player-since-tag',line);
-   txt('player-joined',p.founder_profile===true?'Joined 3.14159':'');
-   hide('player-joined-line',!(when&&p.player_tag==='womb'&&p.founder_profile));
+   const tag=p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb')?'Finding0uTT':'Member';
+   txt('player-since-tag',tag+(when?' since '+when:''));
  }
  function tagEditor(p){
-   const select=g('profile-tag'),when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),womb=select.querySelector('[value="womb"]'),member=select.querySelector('[value="member"]');
+   const select=g('profile-tag'),when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),member=select.querySelector('[value="member"]');
+   const canChoose=p.finding_unlocked===true;
+   const count=Math.min(8,Math.max(0,Number(p.finding_code_count)||0));
    member.textContent=when?'Member since '+when:'Member since';
-   finding.textContent=(when?'Finding0uTT since '+when:'Finding0uTT since')+(p.finding_unlocked?'':' (locked)');
-   finding.disabled=p.finding_unlocked!==true;
-   womb.hidden=p.founder_profile!==true;womb.disabled=womb.hidden;
-   select.value=p.player_tag||'member';
-   txt('profile-tag-help',p.finding_unlocked?'Choose which tag other signed-in players see.':'Earn First Vault Unlock by saving a shirt concept to unlock the Finding0uTT tag.');
+   finding.textContent=(when?'Finding0uTT since '+when:'Finding0uTT since')+(canChoose?'':' (locked)');
+   finding.disabled=!canChoose;
+   select.value=canChoose&&(p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb'))?'finding':'member';
+   txt('profile-tag-help',canChoose?'Choose which tag other signed-in players see.':count+' / 8 codes found. Enter eight different reveal codes while signed in to unlock this tag.');
  }
  const locationChoices=new Set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(' '));
  let displayRegions;
@@ -166,7 +165,7 @@
  }
  function guest(){txt('profile-status','Sign in to view player profiles.');hide('signin-profile',false);}
  async function render(){
-   const rev=++turn; player=null;stopFounderMotion();updateTrail(null);showLocation(null);showBirthday(null,null);txt('player-since-tag','');txt('player-joined','');hide('player-joined-line',true);hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
+   const rev=++turn; player=null;stopFounderMotion();updateTrail(null);showLocation(null);showBirthday(null,null);txt('player-since-tag','');hide('profile-card',true);hide('signin-profile',true);hide('create-handle',true);edit(false);style('','matrix');
    for(const k of ['profile-handle','profile-bio-view','connections'])txt(k,'');
    hide('visible-top-eight',true);g('visible-top-eight').replaceChildren();
    if(!window.FindPlayer?.stored()){guest();return;}
