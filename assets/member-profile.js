@@ -42,14 +42,14 @@
  }
  function displayTag(p){
    const when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date);
-   const tag=p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb')?'Finding0uTT':'Member';
+   const tag=p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb')?'Finding0uTT':'Started seeking';
    txt('player-since-tag',tag+(when?' since '+when:''));
  }
  function tagEditor(p){
    const select=g('profile-tag'),when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date),finding=select.querySelector('[value="finding"]'),member=select.querySelector('[value="member"]');
    const canChoose=p.finding_unlocked===true;
    const count=Math.min(8,Math.max(0,Number(p.finding_code_count)||0));
-   member.textContent=when?'Member since '+when:'Member since';
+   member.textContent=when?'Started seeking since '+when:'Started seeking since';
    finding.textContent=(when?'Finding0uTT since '+when:'Finding0uTT since')+(canChoose?'':' (locked)');
    finding.disabled=!canChoose;
    select.value=canChoose&&(p.player_tag==='finding'||(p.founder_profile===true&&p.player_tag==='womb'))?'finding':'member';
