@@ -85,11 +85,12 @@
  }
  const birthMonths=["January","February","March","April","May","June","July","August","September","October","November","December"], monthDays=[31,29,31,30,31,30,31,31,30,31,30,31];
  const zodiacStarts=[[20,'Aquarius ♒'],[19,'Pisces ♓'],[21,'Aries ♈'],[20,'Taurus ♉'],[21,'Gemini ♊'],[21,'Cancer ♋'],[23,'Leo ♌'],[23,'Virgo ♍'],[23,'Libra ♎'],[23,'Scorpio ♏'],[22,'Sagittarius ♐'],[22,'Capricorn ♑']];
- const birthParts={morning:' in the morning',noon:' at noon',day:' during the day',night:' at night'};
+ const birthParts={morning:'morning',noon:'noon',day:'day',night:'night'};
  function birthdayText(m,d,part){
    if(!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1||d>monthDays[m-1])return '';
    const sign=zodiacStarts[d>=zodiacStarts[m-1][0]?m-1:(m+10)%12][1];
-   return 'Born under the stars of '+sign+' on the day of '+birthMonths[m-1]+' '+d+(Object.hasOwn(birthParts,part)?birthParts[part]:'');
+   const word=Object.hasOwn(birthParts,part)?birthParts[part]:'day';
+   return 'Born under the stars of '+sign+' on the '+word+' of '+birthMonths[m-1]+' '+d;
  }
  function showBirthday(m,d,part){
    const line=birthdayText(m,d,part);
