@@ -128,9 +128,20 @@ body:has(#profile-screen .player-file.is-founder:not([hidden])){background:#000}
   .player-file.is-founder #profile-bio-view .founder-bio-portal::after{content:none;}
 }
 
-/* Give the founder tag the full card width, not just the space beside the avatar. */
-.player-file.is-founder .player-person{display:grid;grid-template-columns:clamp(45px,7vw,66px) minmax(0,1fr);gap:4px 10px;align-items:center}
-.player-file.is-founder .player-person>div{display:contents}
-.player-file.is-founder .player-person>div>.player-location{grid-column:2}
-.player-file.is-founder .player-person>div>.player-since-tag{grid-column:1/-1;white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3.5vw,13px)}
-@media(max-width:600px){.player-file.is-founder .player-person{grid-template-columns:54px minmax(0,1fr)}}
+/* The founder tag sits below the handle, in the original identity column. */
+.player-file.is-founder .player-person>div{container-type:inline-size}
+.player-file.is-founder .player-id .player-since-tag{
+  white-space:nowrap;
+  overflow-wrap:normal;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:12px;
+  font-size:min(13px,6.6cqw);
+}
+@media(min-width:601px){
+  .player-file.is-founder .classic-grid{grid-template-columns:minmax(278px,.86fr) minmax(0,1.4fr)}
+}
+@media(max-width:360px){
+  .player-file.is-founder .player-person{gap:8px}
+  .player-file.is-founder .player-avatar{flex-basis:45px;height:50px}
+  .player-file.is-founder .player-person>div{padding-inline:4px}
+}
