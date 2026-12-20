@@ -68,3 +68,29 @@
 .player-file.is-founder .founder-line{background:#332814cb;color:#ffdf88}
 .player-file.is-founder #founder-motion-toggle{margin:0;padding:3px 8px;font-size:11px;min-height:36px}
 @media(max-width:600px){.player-file.is-founder .founder-motion video{width:94%;margin-top:48px}}
+
+/* Clear founder-only surfaces. Contrast comes from text shadows and borders, not tinted panels. */
+#profile-screen:has(.player-file.is-founder:not([hidden])){background:transparent!important}
+.player-file.is-founder{
+  --classic-paper:transparent;
+  --classic-soft:transparent;
+  --classic-strip:transparent;
+  --classic-blue:transparent;
+  background:transparent;
+  text-shadow:0 1px 2px #000,0 0 5px #000,0 0 9px #000;
+}
+.player-file.is-founder :is(.classic-network-bar,.classic-network-sign,.player-person>div,.player-avatar,.founder-line,.founder-motion,.classic-contact,.profile-tabs,.player-panel,.profile-editor,.player-id,.connection-list a,.top8-grid li,.top8-grid .founder-slot){
+  background:transparent;
+  backdrop-filter:none;
+}
+.player-file.is-founder :is(button,.classic-contact a,.profile-editor input:not([type=checkbox]),.profile-editor textarea,.profile-editor select){
+  background:transparent;
+  text-shadow:inherit;
+}
+.player-file.is-founder :is(button,.classic-contact a):hover{background:transparent;border-color:#bde7ff}
+.player-file.is-founder .profile-tabs button[aria-pressed=true]{background:transparent;border-color:var(--accent);color:#fff}
+.player-file.is-founder .profile-editor select option{background:#101820;color:#fff}
+.player-file.is-founder .player-id h2{color:#fff3cb}
+.player-file.is-founder :is(a,button,input,select,textarea):focus-visible{outline-color:#bde7ff}
+.player-file.is-founder .founder-motion video{opacity:1}
+.player-file.is-founder .founder-motion:after{display:none}
