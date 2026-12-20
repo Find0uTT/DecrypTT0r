@@ -1,0 +1,30 @@
+/* The shared wordmark color. Keep meaning and decorative glyph colors intact. */
+:root{--fu-logo-green:#4a9951}
+
+:where(body,body *):not(:where(
+  svg,svg *,math,math *,canvas,
+  .zero,.zero *,.tt,.tt *,.wordmark-zero,.wordmark-zero *,.wordmark-tt,.wordmark-tt *,
+  .fu-zero-glow,.fu-tt-glow,.fu-handle-tt,.founder-bio-portal,
+  .error,.error *,[aria-invalid="true"],.command-prompt b,.prompt b
+)){
+  color:var(--fu-logo-green)!important;
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]),textarea)::placeholder{
+  color:var(--fu-logo-green);
+  opacity:1;
+}
+
+/* Keep the exact green legible on the classic light profile panels. */
+.player-file:not(.is-founder) :where(
+  .player-id,.player-id *,.classic-contact,.classic-contact *, .player-panel,.player-panel *,
+  .profile-tabs button,.profile-editor,.profile-editor *
+):not(:where(
+  svg,svg *, .zero,.tt,.fu-zero-glow,.fu-tt-glow,.fu-handle-tt,.fu-handle-hash,.error,.error *
+)){
+  text-shadow:-.45px 0 #181e19, .45px 0 #181e19, 0 -.45px #181e19, 0 .45px #181e19;
+}
+
+@media(forced-colors:active){
+  .player-file:not(.is-founder) :where(.player-id,.classic-contact,.player-panel,.profile-tabs,.profile-editor) *{text-shadow:none}
+}
