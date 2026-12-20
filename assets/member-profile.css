@@ -99,7 +99,7 @@ body:has(#profile-screen .player-file.is-founder:not([hidden])){background:#000}
 
 /* Founder typography: keep the black stage, transparent panels, and brand glyph colors. */
 .player-file.is-founder{
-  --founder-text:#8eff73;
+  --founder-text:#4a9951;
   --classic-ink:var(--founder-text);
   --classic-link:var(--founder-text);
   color:var(--founder-text);
