@@ -85,17 +85,19 @@
  }
  const birthMonths=["January","February","March","April","May","June","July","August","September","October","November","December"], monthDays=[31,29,31,30,31,30,31,31,30,31,30,31];
  const zodiacStarts=[[20,'Aquarius ♒'],[19,'Pisces ♓'],[21,'Aries ♈'],[20,'Taurus ♉'],[21,'Gemini ♊'],[21,'Cancer ♋'],[23,'Leo ♌'],[23,'Virgo ♍'],[23,'Libra ♎'],[23,'Scorpio ♏'],[22,'Sagittarius ♐'],[22,'Capricorn ♑']];
- function birthdayText(m,d){
+ const birthParts={morning:' in the morning',noon:' at noon',day:' during the day',night:' at night'};
+ function birthdayText(m,d,part){
    if(!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1||d>monthDays[m-1])return '';
    const sign=zodiacStarts[d>=zodiacStarts[m-1][0]?m-1:(m+10)%12][1];
-   return 'Born under the stars of '+sign+' on the day of '+birthMonths[m-1]+' '+d;
+   return 'Born under the stars of '+sign+' on the day of '+birthMonths[m-1]+' '+d+(Object.hasOwn(birthParts,part)?birthParts[part]:'');
  }
- function showBirthday(m,d){
-   const line=birthdayText(m,d);
+ function showBirthday(m,d,part){
+   const line=birthdayText(m,d,part);
    txt('player-birthday-line',line);hide('player-birthday-line',!line);
  }
- function birthdayEditor(m,d){
-   const month=g('profile-birth-month'),day=g('profile-birth-day');
+ function birthdayEditor(m,d,part){
+   const month=g('profile-birth-month'),day=g('profile-birth-day'),partField=g('profile-birth-part');
+   partField.disabled=!m;partField.value=m&&Object.hasOwn(birthParts,part)?part:'';
    month.value=m?String(m):'';
    day.replaceChildren(new Option('Select a day',''));
    for(let i=1;i<=(monthDays[m-1]||0);i++)day.append(new Option(String(i),String(i)));
@@ -154,7 +156,7 @@
  });
  function draw(p){
 
-   player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location,p.profile_city);showBirthday(p.birth_month,p.birth_day);
+   player=p;updateTrail(p);displayTag(p);showLocation(p.profile_location,p.profile_city);showBirthday(p.birth_month,p.birth_day,p.birth_part);
    g('profile-card').classList.toggle('is-founder',p.founder_profile===true);
    txt('profile-file-title',p.founder_profile?'FOUNDER FILE':'PLAYER FILE');
    txt('profile-status','');renderHandle(g('profile-handle'),p,p.founder_profile===true);txt('profile-avatar',p.username.slice(0,2).toUpperCase());txt('profile-bio-view',p.bio||'No bio yet.');
@@ -172,7 +174,7 @@
      api=await window.FindPlayer.get();const s=await api.auth.getSession(); if(rev!==turn)return;
      if(s.error||!s.data?.session){guest();return;}
      const t=target();if(!t){txt('profile-status','Enter a full player handle in the terminal.');return;}
-     const {data,error}=await api.rpc('find0utt_player_card_with_birthday',{p_username:t.username||null,p_key:t.key||null});
+     const {data,error}=await api.rpc('find0utt_player_card_with_birth_part',{p_username:t.username||null,p_key:t.key||null});
      if(rev!==turn)return;
      if(error?.code==='42501'||error?.code==='PGRST301'){guest();return;}
      if(error){txt('profile-status',error.code==='P0001'?'Too many profile lookups. Try again in a minute.':'Couldn’t open this profile. Try reloading.');return;}
@@ -183,7 +185,7 @@
  }
  bind('signin-profile','click',()=>{try{const d=target()||{username:'',key:''};sessionStorage.setItem('find0utt.profile-return.v1',JSON.stringify({...d,at:Date.now()}));}catch{}});
  bind('edit-profile','click',()=>{if(!player?.mine||busy)return;if(!g('profile-form').hidden){style(player.background,player.theme);edit(false);return;}
-   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);setLocationChoice(player.profile_location);setCityField(player.profile_location,player.profile_city||'');birthdayEditor(player.birth_month,player.birth_day);txt('edit-status','');edit(true);
+   g('profile-bio').value=player.bio||'';g('profile-theme').value=Object.hasOwn(palette,player.theme)?player.theme:'matrix';g('profile-bg').value=player.background||'';tagEditor(player);setLocationChoice(player.profile_location);setCityField(player.profile_location,player.profile_city||'');birthdayEditor(player.birth_month,player.birth_day,player.birth_part);txt('edit-status','');edit(true);
  });
  const showPreview=()=>{const bg=clean(g('profile-bg').value);if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');return;}style(bg,g('profile-theme').value);txt('edit-status','Preview shown. Save to keep it.');};
  bind('preview-bg','click',showPreview);bind('profile-theme','change',showPreview);
@@ -191,11 +193,12 @@
  bind('profile-form','submit',async ev=>{
    ev.preventDefault();if(!player?.mine||busy)return;const rev=turn,bio=g('profile-bio').value.trim(),theme=g('profile-theme').value,bg=clean(g('profile-bg').value),tag=g('profile-tag').value,selectedLocation=g('profile-location').value;const city=locationChoices.has(selectedLocation)?g('profile-city').value.trim():'';if(!validCity(city)){txt('edit-status','Enter a city name only, without a street address.');g('profile-city').focus();return;}
    if(bg===null){txt('edit-status','Use a color or linear/radial gradient.');g('profile-bg').focus();return;}
-   busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
    const birthMonth=Number(g('profile-birth-month').value)||null,birthDay=birthMonth?Number(g('profile-birth-day').value)||null:null;if(birthMonth&&!birthdayText(birthMonth,birthDay)){txt('edit-status','Pick a birth day, or keep your birthday private.');g('profile-birth-day').focus();return;}
-   try{const r=await api.rpc('find0utt_save_player_profile_with_birthday',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation,p_city:city||null,p_birth_month:birthMonth,p_birth_day:birthDay});if(rev!==turn)return;
+   const birthPart=birthMonth?(g('profile-birth-part').value||null):null;
+   busy=true;g('save-profile').disabled=true;txt('edit-status','Saving…');
+   try{const r=await api.rpc('find0utt_save_player_profile_with_birth_part',{p_bio:bio,p_theme:theme,p_background:bg,p_tag:tag,p_location:selectedLocation,p_city:city||null,p_birth_month:birthMonth,p_birth_day:birthDay,p_birth_part:birthPart});if(rev!==turn)return;
      if(r.error||r.data!==true){txt('edit-status',r.error?.message==='PLAYER_TAG_LOCKED'?'That tag hasn’t unlocked yet. Choose an available tag.':'Couldn’t save. Try again.');return;}
-     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation,profile_city:city,birth_month:birthMonth,birth_day:birthDay});txt('profile-status','Profile saved.');g('edit-profile').focus();
+     edit(false);draw({...player,bio,theme,background:bg,player_tag:tag,profile_location:selectedLocation,profile_city:city,birth_month:birthMonth,birth_day:birthDay,birth_part:birthPart});txt('profile-status','Profile saved.');g('edit-profile').focus();
    }catch{if(rev===turn)txt('edit-status','Couldn’t save. Try again.');}
    finally{busy=false;g('save-profile').disabled=false;if(player)relationship();}
  });
@@ -281,7 +284,7 @@
    }catch{if(rev===turn)txt('top-eight-status','Couldn’t save. Try again.');}
    finally{busy=false;if(rev===turn)g('save-top-eight').disabled=false;}
  });
- bind('profile-birth-month','change',()=>birthdayEditor(Number(g('profile-birth-month').value)||null,Number(g('profile-birth-day').value)||null));
+ bind('profile-birth-month','change',()=>birthdayEditor(Number(g('profile-birth-month').value)||null,Number(g('profile-birth-day').value)||null,g('profile-birth-part').value));
  bind('profile-location','change',()=>setCityField(g('profile-location').value));
  bind('copy-profile','click',async()=>{if(!player)return;try{await navigator.clipboard.writeText(new URL('profile.html#id='+player.key,location.href).href);txt('profile-status','Member profile link copied.');}catch{txt('profile-status','Copy the address from your browser. Players need to sign in to open it.');}});
  window.addEventListener('hashchange',render);window.addEventListener('pageshow',e=>{if(e.persisted)void render();});
