@@ -50,7 +50,8 @@
   const input=el('input','fu-terminal-input');input.type='text';input.maxLength=120;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='go';input.id='fu-site-command';input.setAttribute('aria-label','Site command');input.placeholder='Type 0helpme';
   const run=el('button','fu-terminal-run','Run');run.type='submit';form.append(input,run);
   const status=el('div','fu-terminal-status');status.setAttribute('role','status');
-  const help=el('ul','fu-terminal-help');help.hidden=true;
+  const help=el('ul','fu-terminal-help');
+  const helpPanel=el('div','fu-terminal-help-panel');helpPanel.hidden=true;
   const links=el('div','fu-terminal-links');
   const profile=document.getElementById('profile-card'),profileSources=document.getElementById('profile-action-sources');
   const profileStatus=document.getElementById('profile-status');
@@ -98,7 +99,8 @@
     profileMenu.hidden=!any;
   }
   syncProfileMenu();
-  panel.append(top,form,status,profileMenu,help,links);dock.append(panel,toggle);document.body.append(dock);
+  helpPanel.append(profileMenu,help);
+  panel.append(top,form,status,helpPanel,links);dock.append(panel,toggle);document.body.append(dock);
   const routes=Object.freeze({
     '0home':'','0account':'pages/account.html','0profile':'pages/profile.html',
     '0achievements':'pages/achievements.html','0vault':'pages/account.html',
@@ -106,8 +108,8 @@
   });
   const helpItems=[
     ['0home','Main terminal'],['0profile','Your profile'],['0account','Sign in or manage account'],
-    ['0achievements','Achievements and socials'],['0vault','Private Vault'],['0TPP','The Pers0nality ProjecTT'],
-    ['0follow the code','Signal 01'],['0library','Archive'],['0socials','Brand socials'],
+    ['0achievements','Achievements and socials'],['0vault','Private Vault'],
+    ['0library','Archive'],['0socials','Brand socials'],
     ['#Username','A player profile or sign-in']
   ];
   for(const [code,label] of helpItems){const row=el('li');row.append(el('code','',code),el('span','',label));help.append(row);}
@@ -116,7 +118,7 @@
   }
   function open(opened){
     panel.hidden=!opened;toggle.setAttribute('aria-expanded',String(opened));toggle.setAttribute('aria-label',opened?'Close site terminal':'Open site terminal');toggle.title=opened?'Close site terminal':'Open site terminal';
-    if(opened){syncProfileMenu();input.focus();}else{reportProfile=false;toggle.focus();}
+    if(opened){syncProfileMenu();input.focus();}else{reportProfile=false;helpPanel.hidden=true;toggle.focus();}
   }
   toggle.addEventListener('click',()=>open(panel.hidden));close.addEventListener('click',()=>open(false));
   dock.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden){ev.preventDefault();open(false);}});
@@ -147,9 +149,9 @@
     const entry=String(value||'').trim();
     const raw=entry.toLowerCase().replace(/\s+/g,' ');
     const cmd=raw==='0help'?'0helpme':raw;
-    help.hidden=true;reportProfile=false;line('');
+    helpPanel.hidden=true;reportProfile=false;line('');
     if(!entry){line('Enter a site command or type 0helpme.');input.focus();return;}
-    if(cmd==='0helpme'){help.hidden=false;return;}
+    if(cmd==='0helpme'){helpPanel.hidden=false;return;}
     const action=profileActions.get(cmd);
     if(action){
       if(!profile.hidden&&!action.source.hidden){
