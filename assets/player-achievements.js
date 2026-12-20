@@ -74,6 +74,22 @@
     row.save.disabled=busy;
     row.remove.disabled=busy;
   }
+  function findingState(data){
+    const count=Math.max(0,Math.min(8,Number(data?.found)||0));
+    return data?.earned===true?{text:'Achievement unlocked. Finding0uTT complete.',earned:true}:
+      {text:count+' / 8 reveal pages discovered.',earned:false};
+  }
+  async function readFinding(){
+    const turn=revision, status=by('eight-reveals-status'), reward=by('eight-reveals-reward');
+    status.textContent='Checking your discoveries…';reward.hidden=true;
+    try{
+      const {data,error}=await api.rpc('find0utt_my_eight_reveals');
+      if(turn!==revision)return;
+      if(error||!data)throw Error('No progress returned');
+      const state=findingState(data);
+      status.textContent=state.text;reward.hidden=!state.earned;
+    }catch{if(turn===revision)status.textContent='Couldn’t check your discoveries. Refresh to try again.';}
+  }
   function zodiacState(data){
     const signs={aries:'Aries ♈',taurus:'Taurus ♉',gemini:'Gemini ♊',cancer:'Cancer ♋',leo:'Leo ♌',virgo:'Virgo ♍',libra:'Libra ♎',scorpio:'Scorpio ♏',sagittarius:'Sagittarius ♐',capricorn:'Capricorn ♑',aquarius:'Aquarius ♒',pisces:'Pisces ♓'};
     const sign=Object.hasOwn(signs,data?.eligible_sign)?signs[data.eligible_sign]:null;
@@ -251,7 +267,7 @@
       }
       owner=data.user.id;verified=true;signedIn.hidden=false;status.textContent='Signed in. Your profile is private.';
       for(const row of rowByPlatform.values())lockRow(row,false);
-      void readLinks();void readVault();void readZodiac();
+      void readLinks();void readVault();void readZodiac();void readFinding();
     }catch{if(turn===revision)guest('Couldn’t verify sign-in. Return to the account page to try again.');}
   }
   window.addEventListener('pageshow',event=>{if(event.persisted)void start();});
