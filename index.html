@@ -177,6 +177,7 @@
   <script defer src="assets/entry-feedback.js?v=sound-3"></script>
   <script defer src="assets/gate-transition.js"></script>
 <link rel="stylesheet" href="assets/site-trail.css?v=1">
+<link rel="stylesheet" href="assets/tt-glow.css?v=1"><script defer src="assets/tt-glow.js?v=1"></script>
 </head>
 <body>
   <canvas id="matrixRain" class="matrix-bg" aria-hidden="true"></canvas>
@@ -584,9 +585,15 @@
             ctx.fillStyle = branded ? (ch === '0' ? '#ffed24' : ch === 'T' ? '#ff3131' : '#4a9951') :
               s.word ? 'rgba(107, 238, 145, 0.93)' :
               j === 0 ? 'rgba(119, 255, 161, 0.76)' : 'rgba(36, 176, 78, ' + (0.48 * (1 - j / s.count)) + ')';
-            if (branded && ch === 'T') {
+            const pairedT = s.word && ch === 'T' && (s.chars[j - 1] === 'T' || s.chars[j + 1] === 'T');
+            if (pairedT || (branded && ch === 'T')) {
               ctx.save();
               ctx.font = 'bold 15px Arial, Helvetica, sans-serif';
+              if (pairedT) {
+                ctx.fillStyle = '#ff5058';
+                ctx.shadowColor = '#ff3232';
+                ctx.shadowBlur = 6;
+              }
               ctx.fillText(ch, s.x, y);
               ctx.restore();
             } else ctx.fillText(ch, s.x, y);

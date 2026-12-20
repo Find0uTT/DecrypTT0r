@@ -1,0 +1,3 @@
+.fu-tt-glow{color:#ff5058!important;-webkit-text-fill-color:currentColor;text-shadow:0 0 .22em #ff42429c,0 0 .55em #ff242471!important}
+.player-file:not(.is-founder) .fu-tt-glow{color:#ba1324!important;text-shadow:0 0 .32em #ff4a4a72!important}
+@media(forced-colors:active){.fu-tt-glow{color:inherit!important;text-shadow:none!important}}
