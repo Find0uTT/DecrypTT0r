@@ -15,7 +15,7 @@
   bar.className = 'gate-transit__actions';
   const status = document.createElement('span');
   status.setAttribute('role', 'status');
-  status.textContent = 'going TThrough the G8';
+  status.textContent = 'G0ING TThrougH THE G8';
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.className = 'gate-transit__skip';
