@@ -3,7 +3,7 @@
   const log = document.getElementById('shell-log');
   const form = document.getElementById('shell-form');
   const input = document.getElementById('shell-input');
-  const prefix = 'unknown@find0utt:~/' + mode + '$ ';
+  const prefix = 'unknown user@find0utt:~/' + mode + '$ ';
   let handler, history = [], cursor = 0, draft = '', runningEntry;
   const print = (text, kind) => {
     const row = document.createElement('p');
