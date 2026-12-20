@@ -266,6 +266,6 @@
       }
       if(initialUsername){shortcutUsername=initialUsername;await requestUsernameCode();}
       else guest();
-    }catch{msg('Player sign-in is unavailable right now. You can still play as a guest.');}
+    }catch{msg('Player sign-in is unavailable right now. You can still play as an unknown user.');}
   })();
 })();
