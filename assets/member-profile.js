@@ -44,7 +44,7 @@
    const when=p.founder_profile===true?'3.14159':joinLabel(p.joined_date);
    const line=p.player_tag==='womb'&&p.founder_profile?'Finding0uTT since the womb':(p.player_tag==='finding'?'Finding0uTT':'Member')+(when?' since '+when:'');
    txt('player-since-tag',line);
-   txt('player-joined',p.founder_profile===true?'Joined in 3.14159':'');
+   txt('player-joined',p.founder_profile===true?'Joined 3.14159':'');
    hide('player-joined-line',!(when&&p.player_tag==='womb'&&p.founder_profile));
  }
  function tagEditor(p){
